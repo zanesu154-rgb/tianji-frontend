@@ -2,7 +2,7 @@
 .featured {
     position: relative; margin: 0 0 1.2rem; border-radius: 22px; overflow: hidden;
     box-shadow: 0 10px 30px rgba(15, 40, 70, 0.14); background: #0f1d2b;
-    aspect-ratio: 16 / 6; min-height: 240px; max-height: 380px;
+    aspect-ratio: 16 / 9; min-height: 240px;
 }
 .ft-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
 .ft-track { display: flex; height: 100%; transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.2, 1); will-change: transform; }
