@@ -249,7 +249,16 @@ function openReviewModal(id) {
     if (isRequest) document.getElementById('reviewStatus').value = 'todo';
     const wants = Number(s.want_count) || 1;
     document.getElementById('reviewMeta').textContent = `${isRequest ? '提出人' : '投稿人'}：${s.username}${isRequest ? ` · ${wants} 人想要` : ''} · ${new Date(s.created_at * 1000).toLocaleString()}`;
+    updateReviewLinkButtons();
     document.getElementById('reviewModal').classList.add('show');
+}
+
+function updateReviewLinkButtons() {
+    document.querySelectorAll('#reviewModal [data-open-input]').forEach(btn => {
+        const input = document.getElementById(btn.dataset.openInput);
+        const val = input ? input.value.trim() : '';
+        btn.disabled = !isValidHttpUrl(val);
+    });
 }
 
 function closeReviewModal() {
@@ -663,6 +672,21 @@ function setupGmEvents() {
     document.getElementById('reviewApproveBtn').addEventListener('click', approveSubmission);
     document.getElementById('reviewRejectBtn').addEventListener('click', rejectSubmission);
     document.getElementById('reviewCancelBtn').addEventListener('click', closeReviewModal);
+    const reviewModalEl = document.getElementById('reviewModal');
+    reviewModalEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-input]');
+        if (!btn) return;
+        const input = document.getElementById(btn.dataset.openInput);
+        const raw = input ? input.value.trim() : '';
+        if (!isValidHttpUrl(raw)) {
+            showToast('链接无效，无法跳转');
+            return;
+        }
+        openExternal(normalizeUrl(raw));
+    });
+    ['reviewOriginalLink', 'reviewTranslationLink', 'reviewAuthorLink'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateReviewLinkButtons);
+    });
 
     // 评论区反馈 / 最近评论
     const onGmComment = async (e) => {

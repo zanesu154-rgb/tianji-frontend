@@ -88,6 +88,33 @@ function hasChinese(text) {
     return /[\u4e00-\u9fa5]/.test(text);
 }
 
+// 规范化并校验网页链接（允许省略 https://，拒绝空白、纯文本、危险协议）
+function normalizeUrl(raw) {
+    const s = String(raw || '').trim();
+    if (!s || /\s/.test(s)) return '';
+    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(s)) {
+        if (!/^https?:\/\//i.test(s)) return '';
+        return s;
+    }
+    return 'https://' + s;
+}
+
+function isValidHttpUrl(raw) {
+    const u = normalizeUrl(raw);
+    if (!u) return false;
+    try {
+        const parsed = new URL(u);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+        const host = parsed.hostname;
+        if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..')) return false;
+        const tld = host.split('.').pop();
+        if (!/^[a-zA-Z]{2,}$/.test(tld) && !/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 function authHeaders() {
     const h = { 'Content-Type': 'application/json' };
     if (authToken) h['Authorization'] = 'Bearer ' + authToken;

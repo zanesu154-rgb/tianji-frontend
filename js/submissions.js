@@ -106,6 +106,11 @@ async function submitRequest() {
     const body = { kind: 'request', original: v('subOriginal'), link: v('subAuthorLink'), category: document.getElementById('subCategory').value };
     if (!body.original) { showToast('请填写资源的英文名'); return; }
     if (!body.link) { showToast('请填写作者直链（没有就填原版链接）'); return; }
+    if (!isValidHttpUrl(body.link)) {
+        showToast('请输入有效的链接（例如 https://...）');
+        document.getElementById('subAuthorLink').focus();
+        return;
+    }
     const btn = document.getElementById('subSubmitBtn');
     btn.disabled = true;
     try {
@@ -137,6 +142,17 @@ async function submitSubmission() {
     };
     if (!body.original) { showToast('请填写资源名称'); return; }
     if (!body.originalLink && !body.translationLink) { showToast('原版链接和汉化链接至少填一个'); return; }
+    for (const [val, label, elId] of [
+        [body.originalLink, '原版链接', 'subOriginalLink'],
+        [body.translationLink, '汉化链接', 'subTranslationLink'],
+        [body.authorLink, '作者直链', 'subAuthorLink']
+    ]) {
+        if (val && !isValidHttpUrl(val)) {
+            showToast(`${label}无效，请使用有效链接（例如 https://...）`);
+            document.getElementById(elId).focus();
+            return;
+        }
+    }
 
     const btn = document.getElementById('subSubmitBtn');
     btn.disabled = true;
