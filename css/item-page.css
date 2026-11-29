@@ -220,16 +220,22 @@
     word-break: break-word;
 }
 
-.ip-video-embed {
-    position: relative;
+.ip-video-card {
     width: 100%;
     max-width: 680px;
-    aspect-ratio: 16 / 9;
     margin: 0.85rem 0;
     border-radius: 14px;
     overflow: hidden;
+    background: var(--bg-tag);
+    border: 1px solid var(--border-light);
+    box-shadow: 0 6px 20px rgba(15, 40, 70, 0.12);
+}
+
+.ip-video-embed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2560 / 1494;
     background: #0f1d2b;
-    box-shadow: 0 6px 20px rgba(15, 40, 70, 0.14);
 }
 
 .ip-video-embed iframe {
@@ -239,6 +245,38 @@
     height: 100%;
     border: 0;
     display: block;
+}
+
+.ip-video-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.5rem 0.85rem;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-light);
+    font-size: 0.82rem;
+}
+
+.ip-video-label {
+    color: var(--text-sub);
+    font-weight: 500;
+}
+
+.ip-video-open {
+    border: none;
+    background: rgba(251, 114, 153, 0.14);
+    color: #fb7299;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.ip-video-open:hover {
+    background: rgba(251, 114, 153, 0.24);
 }
 
 .ip-empty {
