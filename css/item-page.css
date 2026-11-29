@@ -184,6 +184,36 @@
     word-break: break-all;
 }
 
+.ip-internal-link,
+.ip-desc a.ip-internal-link {
+    color: #0d7a6f;
+    text-decoration: none;
+    border-bottom: 1.5px dashed currentColor;
+    padding-bottom: 1px;
+    font-weight: 500;
+    word-break: break-word;
+    transition: color 0.15s, border-bottom-style 0.15s, background 0.15s;
+}
+
+.ip-internal-link:hover,
+.ip-desc a.ip-internal-link:hover {
+    color: #095c53;
+    border-bottom-style: solid;
+    background: rgba(13, 122, 111, 0.08);
+    border-radius: 3px 3px 0 0;
+}
+
+[data-theme="dark"] .ip-internal-link,
+[data-theme="dark"] .ip-desc a.ip-internal-link {
+    color: #5eead4;
+}
+
+[data-theme="dark"] .ip-internal-link:hover,
+[data-theme="dark"] .ip-desc a.ip-internal-link:hover {
+    color: #99f6e4;
+    background: rgba(94, 234, 212, 0.12);
+}
+
 .ip-empty {
     color: var(--text-light);
     font-size: 0.88rem;

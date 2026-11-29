@@ -47,8 +47,80 @@ function showToast(text) {
     setTimeout(() => toast.remove(), 1500);
 }
 
+// ==================== 站内链接识别与跳转 ====================
+function parseInternalRoute(rawUrl) {
+    if (!rawUrl) return null;
+    const s = String(rawUrl).trim();
+    if (!s) return null;
+    // 纯 hash 站内链接
+    if (s.startsWith('#')) {
+        const m = /^#item\/([^/?#]+)/.exec(s);
+        if (m) {
+            const id = decodeURIComponent(m[1]);
+            return { page: 'item', id, hash: '#item/' + encodeURIComponent(id) };
+        }
+        return { page: 'other', hash: s };
+    }
+    let parsed;
+    try {
+        parsed = new URL(s, location.href);
+    } catch (e) {
+        return null;
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+
+    // 后端分享页：https://<api-host>/s/<id>
+    let apiOrigin = '';
+    try { apiOrigin = new URL(API_BASE).origin; } catch (e) { }
+    if (apiOrigin && parsed.origin === apiOrigin) {
+        const sm = /^\/s\/([^/?#]+?)(?:\.html)?\/?$/.exec(parsed.pathname);
+        if (sm) {
+            const id = decodeURIComponent(sm[1]);
+            return { page: 'item', id, hash: '#item/' + encodeURIComponent(id) };
+        }
+    }
+
+    // 前端同站域名（当前 origin 或线上 GitHub Pages /tianji-frontend）
+    const isSameSite = parsed.origin === location.origin
+        || (parsed.origin === 'https://zanesu154-rgb.github.io' && /^\/tianji-frontend(\/|$)/.test(parsed.pathname));
+    if (!isSameSite) return null;
+
+    // 静态分享页：/tianji-frontend/s/<id>.html 或 /s/<id>.html
+    const shareMatch = /(?:^|\/)s\/([^/?#]+?)(?:\.html)?\/?$/.exec(parsed.pathname);
+    if (shareMatch) {
+        const id = decodeURIComponent(shareMatch[1]);
+        return { page: 'item', id, hash: '#item/' + encodeURIComponent(id) };
+    }
+    // 详情页 hash：#item/<id>
+    const hashMatch = /^#item\/([^/?#]+)/.exec(parsed.hash || '');
+    if (hashMatch) {
+        const id = decodeURIComponent(hashMatch[1]);
+        return { page: 'item', id, hash: '#item/' + encodeURIComponent(id) };
+    }
+    return { page: 'other', hash: parsed.hash || '#' };
+}
+
+function navigateInternal(internal) {
+    if (!internal) return;
+    if (internal.page === 'item' && typeof showPage === 'function') {
+        showPage('item', internal.id);
+        return;
+    }
+    if (internal.hash && internal.hash !== '#') {
+        location.hash = internal.hash;
+    } else if (typeof showPage === 'function') {
+        showPage('home');
+    }
+}
+
 // ==================== 外部链接风险提醒 ====================
 function showExternalWarning(url, onConfirm, onCopy) {
+    // 站内链接直接站内跳转，不弹外部链接风险提醒
+    const internal = parseInternalRoute(url);
+    if (internal) {
+        navigateInternal(internal);
+        return;
+    }
     const modal = document.getElementById('externalWarningModal');
     const urlInput = document.getElementById('externalWarningUrl');
     const confirmBtn = document.getElementById('externalWarningConfirm');
