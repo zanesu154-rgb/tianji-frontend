@@ -21,6 +21,7 @@ function openEditModal(id) {
     document.getElementById('editDescription').value = item.description || '';
     document.getElementById('editDetailDesc').value = item.detailDesc || '';
     document.getElementById('editFeatured').checked = !!item.featured;
+    document.getElementById('editBumpUpdated').checked = false;
     document.getElementById('editCategory').value = item.category || 'addon';
     // 「待测试」= 已汉化 + 测试标记
     document.getElementById('editStatus').value = item.status === STATUS.DONE && item.testing ? 'testing' : (item.status || STATUS.TODO);
@@ -67,6 +68,7 @@ async function saveEditModal() {
     if (wantTesting !== !!item.testing) fields.testing = wantTesting ? 1 : 0;
     const wantFeatured = document.getElementById('editFeatured').checked;
     if (wantFeatured !== !!item.featured) fields.featured = wantFeatured ? true : 0;
+    if (document.getElementById('editBumpUpdated').checked) fields.bumpContentUpdated = true;
 
     try {
         const row = await apiUpdate(editingItemId, fields);
