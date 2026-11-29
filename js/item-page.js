@@ -31,10 +31,21 @@ function fmtDate(sec) {
     return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// 简介里的网址变成可点击链接（同样走外链提醒）
+// 简介/描述里的网址变成可点击链接：站内详情链接转为中文名并直接站内跳转，外链走风险提醒
 function linkifyText(text) {
-    return escapeHtml(text).replace(/https?:\/\/[^\s<>"']+/g,
-        url => `<a data-ip-url="${url}">${url}</a>`);
+    return escapeHtml(text).replace(/https?:\/\/[^\s<>"']+/g, (raw) => {
+        const decoded = raw.replace(/&amp;/g, '&');
+        const internal = parseInternalRoute(decoded);
+        if (internal) {
+            if (internal.page === 'item') {
+                const target = items.find(i => i.id === internal.id);
+                const label = target ? (target.translated || target.original) : decoded;
+                return `<a class="ip-internal-link" href="${escapeHtml(internal.hash)}" title="站内详情：${escapeHtml(label)}">${escapeHtml(label)}</a>`;
+            }
+            return `<a class="ip-internal-link" href="${escapeHtml(internal.hash)}">${raw}</a>`;
+        }
+        return `<a data-ip-url="${raw}">${raw}</a>`;
+    });
 }
 
 async function fetchSingleItem(id) {
