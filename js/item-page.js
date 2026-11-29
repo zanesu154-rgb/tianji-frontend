@@ -31,7 +31,7 @@ function fmtDate(sec) {
     return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// 识别 B 站视频链接（支持 BV / av 及分P参数），返回官方内嵌播放器地址
+// 识别 B 站视频链接（支持 BV / av 及分P参数），返回播放器地址与跳转信息
 function parseBilibiliEmbed(rawUrl) {
     let parsed;
     try { parsed = new URL(rawUrl); } catch (e) { return null; }
@@ -41,7 +41,38 @@ function parseBilibiliEmbed(rawUrl) {
     if (!bv && !av) return null;
     const p = Math.max(1, parseInt(parsed.searchParams.get('p') || '1', 10) || 1);
     const idParam = bv ? `bvid=${encodeURIComponent(bv[1])}` : `aid=${encodeURIComponent(av[1])}`;
-    return `https://player.bilibili.com/player.html?${idParam}&page=${p}&high_quality=1&danmaku=0&autoplay=0`;
+    const vid = bv ? bv[1] : `av${av[1]}`;
+    const webUrl = `https://www.bilibili.com/video/${vid}${p > 1 ? `?p=${p}` : ''}`;
+    const appUrl = bv ? `bilibili://video/${bv[1]}` : `bilibili://video/${av[1]}`;
+    return {
+        embedSrc: `https://player.bilibili.com/player.html?${idParam}&page=${p}&high_quality=1&danmaku=0&autoplay=0`,
+        webUrl,
+        appUrl
+    };
+}
+
+function openBilibiliVideo(webUrl, appUrl) {
+    // Capacitor App：交给系统 AppLauncher，已安装 B 站会自动唤起 App
+    if (typeof IS_APP !== 'undefined' && IS_APP) {
+        openExternal(webUrl);
+        return;
+    }
+    const isMobile = /Android|iPhone|iPad|iPod|HarmonyOS/i.test(navigator.userAgent);
+    if (isMobile && appUrl) {
+        // 手机浏览器：尝试直接唤起 B 站 App，未安装则回退打开网页版
+        let left = false;
+        const onHide = () => { left = true; };
+        document.addEventListener('visibilitychange', onHide, { once: true });
+        location.href = appUrl;
+        setTimeout(() => {
+            document.removeEventListener('visibilitychange', onHide);
+            if (!left && document.visibilityState === 'visible') {
+                openExternal(webUrl);
+            }
+        }, 1200);
+        return;
+    }
+    openExternal(webUrl);
 }
 
 function renderLinkHtml(rawUrl, customLabel) {
@@ -64,7 +95,7 @@ function renderLinkHtml(rawUrl, customLabel) {
 // 简介/描述富文本解析：
 // 1. 支持 [自定义文字](链接) 自定义超链接显示
 // 2. 站内详情链接转为中文名并直接站内跳转
-// 3. 开启 embedVideo 时，裸露的 B 站视频链接自动渲染为 16:9 内嵌播放器
+// 3. 开启 embedVideo 时，裸露的 B 站视频链接自动渲染为内嵌播放器 + 跳转栏
 function linkifyText(text, opts = {}) {
     const escaped = escapeHtml(text);
     const tokenRe = /\[([^\]]+)\]\(((?:https?:\/\/|#item\/)[^\s)<>"]+)\)|(https?:\/\/[^\s<>"']+)/g;
@@ -74,9 +105,9 @@ function linkifyText(text, opts = {}) {
         }
         const decoded = bareUrl.replace(/&amp;/g, '&');
         if (opts.embedVideo) {
-            const embedSrc = parseBilibiliEmbed(decoded);
-            if (embedSrc) {
-                return `<div class="ip-video-embed"><iframe src="${embedSrc}" scrolling="no" frameborder="0" allowfullscreen="true" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts allow-popups"></iframe></div>`;
+            const bili = parseBilibiliEmbed(decoded);
+            if (bili) {
+                return `<div class="ip-video-card"><div class="ip-video-embed"><iframe src="${bili.embedSrc}" scrolling="no" frameborder="0" allowfullscreen="true" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts allow-popups"></iframe></div><div class="ip-video-bar"><span class="ip-video-label">📺 哔哩哔哩视频</span><button type="button" class="ip-video-open" data-bili-web="${escapeHtml(bili.webUrl)}" data-bili-app="${escapeHtml(bili.appUrl)}">前往 B 站观看 ↗</button></div></div>`;
             }
         }
         return renderLinkHtml(bareUrl, '');
@@ -488,6 +519,13 @@ function setupItemPageEvents() {
         if (t.closest('[data-ip-edit]')) { openEditModal(item.id); return; }
         if (t.closest('[data-ip-test]')) { openTestReport(item.id); return; }
         if (t.closest('[data-ip-promote]')) { promoteTesting(item); return; }
+    });
+
+    // B 站内嵌视频底部「前往 B 站观看」按钮（详情页与我的附加包页共用）
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-bili-web]');
+        if (!btn) return;
+        openBilibiliVideo(btn.dataset.biliWeb, btn.dataset.biliApp);
     });
 
     // 大图查看
