@@ -213,7 +213,7 @@ function introHtml(a) {
     return `<article class="ip-card">
         <section class="ip-section" style="margin-top:0">
             <h2>介绍</h2>
-            ${a.description ? `<div class="ip-desc">${linkifyText(a.description)}</div>`
+            ${a.description ? `<div class="ip-desc">${linkifyText(a.description, { embedVideo: true })}</div>`
             : `<div class="ip-empty">${isAdmin ? '还没有介绍，点上方「编辑信息」填写' : '栈主还在写介绍～'}</div>`}
         </section>
         ${latest}
