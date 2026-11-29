@@ -31,20 +31,55 @@ function fmtDate(sec) {
     return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// 简介/描述里的网址变成可点击链接：站内详情链接转为中文名并直接站内跳转，外链走风险提醒
-function linkifyText(text) {
-    return escapeHtml(text).replace(/https?:\/\/[^\s<>"']+/g, (raw) => {
-        const decoded = raw.replace(/&amp;/g, '&');
-        const internal = parseInternalRoute(decoded);
-        if (internal) {
-            if (internal.page === 'item') {
-                const target = items.find(i => i.id === internal.id);
-                const label = target ? (target.translated || target.original) : decoded;
-                return `<a class="ip-internal-link" href="${escapeHtml(internal.hash)}" title="站内详情：${escapeHtml(label)}">${escapeHtml(label)}</a>`;
-            }
-            return `<a class="ip-internal-link" href="${escapeHtml(internal.hash)}">${raw}</a>`;
+// 识别 B 站视频链接（支持 BV / av 及分P参数），返回官方内嵌播放器地址
+function parseBilibiliEmbed(rawUrl) {
+    let parsed;
+    try { parsed = new URL(rawUrl); } catch (e) { return null; }
+    if (!/(^|\.)bilibili\.com$/i.test(parsed.hostname)) return null;
+    const bv = /\/video\/(BV[0-9A-Za-z]+)/i.exec(parsed.pathname);
+    const av = !bv ? /\/video\/av(\d+)/i.exec(parsed.pathname) : null;
+    if (!bv && !av) return null;
+    const p = Math.max(1, parseInt(parsed.searchParams.get('p') || '1', 10) || 1);
+    const idParam = bv ? `bvid=${encodeURIComponent(bv[1])}` : `aid=${encodeURIComponent(av[1])}`;
+    return `https://player.bilibili.com/player.html?${idParam}&page=${p}&high_quality=1&danmaku=0&autoplay=0`;
+}
+
+function renderLinkHtml(rawUrl, customLabel) {
+    const decoded = rawUrl.replace(/&amp;/g, '&');
+    const internal = parseInternalRoute(decoded);
+    if (internal) {
+        if (internal.page === 'item') {
+            const target = items.find(i => i.id === internal.id);
+            const label = customLabel || (target ? (target.translated || target.original) : decoded);
+            return `<a class="ip-internal-link" href="${escapeHtml(internal.hash)}" title="站内详情：${escapeHtml(label)}">${escapeHtml(label)}</a>`;
         }
-        return `<a data-ip-url="${raw}">${raw}</a>`;
+        return `<a class="ip-internal-link" href="${escapeHtml(internal.hash)}">${escapeHtml(customLabel || decoded)}</a>`;
+    }
+    if (customLabel) {
+        return `<a class="ip-custom-link" data-ip-url="${escapeHtml(decoded)}" title="${escapeHtml(decoded)}">${escapeHtml(customLabel)}</a>`;
+    }
+    return `<a data-ip-url="${escapeHtml(decoded)}">${escapeHtml(decoded)}</a>`;
+}
+
+// 简介/描述富文本解析：
+// 1. 支持 [自定义文字](链接) 自定义超链接显示
+// 2. 站内详情链接转为中文名并直接站内跳转
+// 3. 开启 embedVideo 时，裸露的 B 站视频链接自动渲染为 16:9 内嵌播放器
+function linkifyText(text, opts = {}) {
+    const escaped = escapeHtml(text);
+    const tokenRe = /\[([^\]]+)\]\(((?:https?:\/\/|#item\/)[^\s)<>"]+)\)|(https?:\/\/[^\s<>"']+)/g;
+    return escaped.replace(tokenRe, (match, mdLabel, mdUrl, bareUrl) => {
+        if (mdUrl) {
+            return renderLinkHtml(mdUrl, mdLabel);
+        }
+        const decoded = bareUrl.replace(/&amp;/g, '&');
+        if (opts.embedVideo) {
+            const embedSrc = parseBilibiliEmbed(decoded);
+            if (embedSrc) {
+                return `<div class="ip-video-embed"><iframe src="${embedSrc}" scrolling="no" frameborder="0" allowfullscreen="true" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts allow-popups"></iframe></div>`;
+            }
+        }
+        return renderLinkHtml(bareUrl, '');
     });
 }
 
@@ -170,12 +205,12 @@ function buildItemPageHtml(item) {
 
             <section class="ip-section">
                 <h2>简介</h2>
-                ${item.description ? `<div class="ip-desc">${linkifyText(item.description)}</div>` : '<div class="ip-empty">暂无简介</div>'}
+                ${item.description ? `<div class="ip-desc">${linkifyText(item.description, { embedVideo: true })}</div>` : '<div class="ip-empty">暂无简介</div>'}
             </section>
 
             ${item.detailDesc ? `<section class="ip-section">
                 <h2>描述</h2>
-                <div class="ip-desc">${linkifyText(item.detailDesc)}</div>
+                <div class="ip-desc">${linkifyText(item.detailDesc, { embedVideo: true })}</div>
             </section>` : ''}
 
             <section class="ip-section" id="ipDownloads">
