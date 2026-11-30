@@ -59,6 +59,30 @@ function renderMarkdown(text) {
     while (i < lines.length) {
         const line = lines[i];
 
+        // 块级对齐 :::center 或 :::right
+        const alignStart = /^:::\s*(center|right)\s*$/i.exec(line.trim());
+        if (alignStart) {
+            const dir = alignStart[1].toLowerCase();
+            const inner = [];
+            i++;
+            while (i < lines.length && lines[i].trim() !== ':::') {
+                inner.push(lines[i]);
+                i++;
+            }
+            if (i < lines.length) i++;
+            out.push(`<div class="md-align-${dir}">${renderMarkdown(inner.join('\n'))}</div>`);
+            continue;
+        }
+
+        // 单行对齐 {center}文字{/center} 或 {right}文字{/right}
+        const singleAlign = /^\{(center|right)\}([\s\S]*)\{\/\1\}$/i.exec(line.trim());
+        if (singleAlign) {
+            const dir = singleAlign[1].toLowerCase();
+            out.push(`<div class="md-align-${dir}"><p class="md-p">${mdInline(singleAlign[2])}</p></div>`);
+            i++;
+            continue;
+        }
+
         // 代码块 ```
         if (/^```/.test(line.trim())) {
             const codeLines = [];
@@ -157,14 +181,22 @@ const MD_PALETTE = [
     ['#d81b60', '粉色']
 ];
 
+function setMarkdownEditorMode(mode) {
+    const modal = document.getElementById('mdEditorModal');
+    if (!modal) return;
+    modal.dataset.mdMode = mode;
+    modal.querySelectorAll('[data-md-tab]').forEach(b => b.classList.toggle('active', b.dataset.mdTab === mode));
+    if (mode !== 'edit') updateMarkdownPreview();
+}
+
 function openMarkdownEditor() {
     const src = document.getElementById('editDetailDesc');
     const ta = document.getElementById('mdEditorInput');
     if (!src || !ta) return;
     ta.value = src.value || '';
     const modal = document.getElementById('mdEditorModal');
-    modal.classList.remove('mobile-preview');
-    modal.querySelectorAll('[data-md-tab]').forEach(b => b.classList.toggle('active', b.dataset.mdTab === 'edit'));
+    const defaultMode = window.innerWidth <= 760 ? 'edit' : 'split';
+    setMarkdownEditorMode(defaultMode);
     updateMarkdownPreview();
     modal.classList.add('show');
     setTimeout(() => ta.focus(), 60);
@@ -250,10 +282,7 @@ function setupMarkdownEditorEvents() {
     modal.addEventListener('click', (e) => {
         const tab = e.target.closest('[data-md-tab]');
         if (tab) {
-            const isPreview = tab.dataset.mdTab === 'preview';
-            modal.classList.toggle('mobile-preview', isPreview);
-            modal.querySelectorAll('[data-md-tab]').forEach(b => b.classList.toggle('active', b === tab));
-            if (isPreview) updateMarkdownPreview();
+            setMarkdownEditorMode(tab.dataset.mdTab);
             return;
         }
         const colorBtn = e.target.closest('[data-md-color]');
@@ -273,6 +302,8 @@ function setupMarkdownEditorEvents() {
             case 'quote': mdPrefixLines('> ', '引用内容'); break;
             case 'ul': mdPrefixLines('- ', '列表项'); break;
             case 'ol': mdPrefixLines('1. ', '列表项'); break;
+            case 'center': mdWrapSelection('\n:::center\n', '\n:::\n', '居中内容'); break;
+            case 'right': mdWrapSelection('\n:::right\n', '\n:::\n', '右对齐内容'); break;
             case 'hr': mdWrapSelection('\n---\n', '', ''); break;
             case 'link': mdWrapSelection('[', '](https://example.com)', '链接文字'); break;
             case 'img': mdWrapSelection('![', '](https://example.com/image.png)', '图片说明'); break;
