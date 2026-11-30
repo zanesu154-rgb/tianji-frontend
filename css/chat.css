@@ -91,3 +91,7 @@
     .chat-head { gap: 0.4rem; padding: 0.55rem 0.6rem; }
     .chat-head > .gm-btn, .chat-head-actions .gm-btn { padding-left: 0.55rem; padding-right: 0.55rem; }
 }
+
+.chat-row.sending .chat-bubble {
+    opacity: 0.65;
+}
