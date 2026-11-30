@@ -376,7 +376,7 @@ function setupMarkdownEditorEvents() {
     const editor = document.getElementById('mdWysiwyg');
     if (!modal || !editor) return;
 
-    // 渲染文字颜色和背景颜色面板
+    // 渲染文字颜色和背景颜色面板（手机端抽屉 + 电脑端顶部栏）
     const textColorsEl = document.getElementById('mdTextColors');
     if (textColorsEl) {
         textColorsEl.innerHTML = WYSIWYG_TEXT_COLORS.map(([hex, name]) =>
@@ -387,6 +387,18 @@ function setupMarkdownEditorEvents() {
     if (bgColorsEl) {
         bgColorsEl.innerHTML = WYSIWYG_BG_COLORS.map(([hex, name]) =>
             `<button type="button" class="bili-chip bili-bg-chip" data-md-bg="${hex}" title="${name}">${hex ? `<span style="background:${hex}"></span>` : '<span class="none-slash">/</span>'}</button>`
+        ).join('');
+    }
+    const desktopFg = document.getElementById('mdDesktopFg');
+    if (desktopFg) {
+        desktopFg.innerHTML = WYSIWYG_TEXT_COLORS.map(([hex, name]) =>
+            `<button type="button" class="bili-dt-dot" data-md-fg="${hex}" title="字色：${name}" style="background:${hex || 'var(--text-main)'}"></button>`
+        ).join('');
+    }
+    const desktopBg = document.getElementById('mdDesktopBg');
+    if (desktopBg) {
+        desktopBg.innerHTML = WYSIWYG_BG_COLORS.map(([hex, name]) =>
+            `<button type="button" class="bili-dt-dot${hex ? '' : ' none'}" data-md-bg="${hex}" title="背景：${name}" style="${hex ? `background:${hex}` : ''}">${hex ? '' : '/'}</button>`
         ).join('');
     }
 
@@ -409,9 +421,11 @@ function setupMarkdownEditorEvents() {
         updateMdWordCount();
     });
 
-    // 防止点击底部工具栏时抢走编辑器选区焦点
-    modal.querySelector('.bili-bottom').addEventListener('mousedown', (e) => {
-        if (e.target.closest('button')) e.preventDefault();
+    // 防止点击工具栏时抢走编辑器选区焦点
+    modal.querySelectorAll('.bili-bottom, .bili-desktop-bar').forEach(bar => {
+        bar.addEventListener('mousedown', (e) => {
+            if (e.target.closest('button')) e.preventDefault();
+        });
     });
 
     document.getElementById('mdEditorCancelBtn').addEventListener('click', () => closeMarkdownEditor(false));

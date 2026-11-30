@@ -207,8 +207,73 @@
     border-radius: 6px;
 }
 
-/* 底部工具栏 + 抽屉 */
+/* 电脑端专用顶部工具栏 */
+.bili-desktop-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg-tag);
+}
+.bili-dt-btn {
+    border: 1px solid transparent;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.24rem 0.52rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.bili-dt-btn:hover {
+    border-color: #fb7299;
+    background: rgba(251, 114, 153, 0.1);
+    color: #fb7299;
+}
+.bili-dt-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border);
+    margin: 0 0.15rem;
+}
+.bili-dt-colors {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: 0.1rem;
+}
+.bili-dt-label {
+    font-size: 0.74rem;
+    color: var(--text-light);
+}
+.bili-dt-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+}
+.bili-dt-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--bg-card);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    padding: 0;
+    font-size: 0.65rem;
+    line-height: 1;
+    color: #fb7299;
+    background: var(--bg-card);
+    transition: transform 0.12s;
+}
+.bili-dt-dot:hover { transform: scale(1.2); }
+
+/* 底部工具栏 + 可折叠抽屉（手机端专用） */
 .bili-bottom {
+    display: none;
     border-top: 1px solid var(--border-light);
     background: var(--bg-card);
 }
@@ -312,5 +377,7 @@
         border-radius: 0;
         border: none;
     }
+    .bili-desktop-bar { display: none; }
+    .bili-bottom { display: block; }
     .bili-grid.cols-8 { grid-template-columns: repeat(4, 1fr); }
 }
