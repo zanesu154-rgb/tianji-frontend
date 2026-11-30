@@ -252,14 +252,14 @@ async function openChat(userId, quote, peerId) {
     if (input && quote) input.focus();
 }
 
-// 对话开着时每 15 秒刷新一次
+// 对话开着时每 5 秒刷新一次（有消息正在发送中时跳过，避免覆盖临时气泡）
 let chatTimer = null;
 function startChatPolling() {
     if (chatTimer) clearInterval(chatTimer);
     chatTimer = setInterval(() => {
         if (!chatState.open || currentPage !== 'account') { clearInterval(chatTimer); chatTimer = null; return; }
-        if (document.visibilityState === 'visible') loadChat(true);
-    }, 15000);
+        if (document.visibilityState === 'visible' && !chatState.list.some(m => m._sending)) loadChat(true);
+    }, 5000);
 }
 const chatSig = () => chatState.list.map(m => m.id + (m.is_read ? 'r' : '') + (m.recalled ? 'x' : '')).join(',') + '|' + chatState.blocked + chatState.canReply + chatState.iBlocked + chatState.blockedMe;
 
@@ -348,13 +348,14 @@ function renderChat() {
             const who = mine ? '你' : (peer ? '对方' : (isAdmin ? '对方' : '栈主'));
             return `${sep}<div class="chat-recalled">${who}撤回了一条消息</div>`;
         }
-        const recall = mine && canRecall(m)
+        const recall = mine && !m._sending && canRecall(m)
             ? `<button class="chat-recall" data-chat-recall="${escapeHtml(m.id)}" title="撤回这条消息">撤回</button>` : '';
-        return `${sep}<div class="chat-row${mine ? ' mine' : ''}" data-msg-id="${escapeHtml(m.id)}">
+        const metaText = m._sending ? '发送中…' : `${chatTime(m.created_at)}${mine && m.is_read ? ' · 已读' : ''}${recall}`;
+        return `${sep}<div class="chat-row${mine ? ' mine' : ''}${m._sending ? ' sending' : ''}" data-msg-id="${escapeHtml(m.id)}">
             <div class="chat-bubble">
                 ${m.quote ? `<div class="chat-quote">回复「${escapeHtml(m.quote)}」</div>` : ''}
                 <div class="chat-text">${linkifyText(m.content)}</div>
-                <div class="chat-meta">${chatTime(m.created_at)}${mine && m.is_read ? ' · 已读' : ''}${recall}</div>
+                <div class="chat-meta">${metaText}</div>
             </div>
         </div>`;
     }).join('');
@@ -410,20 +411,53 @@ async function sendChat() {
     const content = input.value.trim();
     if (!content) { showToast('内容不能为空'); return; }
     const btn = document.querySelector('[data-chat-send]');
-    btn.disabled = true;
+    if (btn) btn.disabled = true;
+
+    const quote = chatState.quote;
+    const mineSender = chatState.peerId ? 'me' : (isAdmin ? 'admin' : 'user');
+    const tempMsg = {
+        id: 'tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        sender: mineSender,
+        content,
+        quote: !chatState.peerId && !isAdmin ? quote : '',
+        created_at: Math.floor(Date.now() / 1000),
+        is_read: 0,
+        _sending: true
+    };
+
+    // 乐观更新：立即上屏，清空输入框，不等网络往返
+    chatState.draft = '';
+    chatState.quote = '';
+    input.value = '';
+    chatState.list.push(tempMsg);
+    renderChat();
+
     try {
-        if (chatState.peerId) await api('POST', `/social/dms/${encodeURIComponent(chatState.peerId)}`, { content });
-        else if (isAdmin) await api('POST', `/chats/admin/${encodeURIComponent(chatState.userId)}`, { content });
-        else await api('POST', '/chats/mine', { content, quote: chatState.quote });
-        chatState.draft = '';
-        chatState.quote = '';
-        input.value = '';
-        await loadChat(true);
+        let res;
+        if (chatState.peerId) res = await api('POST', `/social/dms/${encodeURIComponent(chatState.peerId)}`, { content });
+        else if (isAdmin) res = await api('POST', `/chats/admin/${encodeURIComponent(chatState.userId)}`, { content });
+        else res = await api('POST', '/chats/mine', { content, quote });
+
+        if (res && res.id) {
+            tempMsg.id = res.id;
+            if (res.created_at) tempMsg.created_at = res.created_at;
+            delete tempMsg._sending;
+            renderChat();
+        } else {
+            await loadChat(true);
+        }
     } catch (e) {
+        // 发送失败：撤回临时气泡并恢复草稿
+        chatState.list = chatState.list.filter(m => m !== tempMsg);
+        chatState.draft = content;
+        chatState.quote = quote;
+        renderChat();
         showToast(e.message || '发送失败');
     } finally {
         const b = document.querySelector('[data-chat-send]');
         if (b) b.disabled = false;
+        const inp = document.getElementById('chatInput');
+        if (inp) inp.focus();
     }
 }
 
