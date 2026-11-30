@@ -19,6 +19,7 @@ function setupEvents() {
     setupMyAddonsEvents();
     setupUserSpaceEvents();
     setupFeaturedEvents();
+    setupMarkdownEditorEvents();
     setupAppShell();
     bindNameCounter(document.getElementById('registerUsername'));
     const accName = document.getElementById('accountUsername');

@@ -241,7 +241,7 @@ function buildItemPageHtml(item) {
 
             ${item.detailDesc ? `<section class="ip-section">
                 <h2>描述</h2>
-                <div class="ip-desc">${linkifyText(item.detailDesc, { embedVideo: true })}</div>
+                <div class="ip-desc md-body">${renderMarkdown(item.detailDesc)}</div>
             </section>` : ''}
 
             <section class="ip-section" id="ipDownloads">
