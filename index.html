@@ -76,6 +76,7 @@
     <link rel="stylesheet" href="css/avatar.css?v=20261121a">
     <link rel="stylesheet" href="css/user-space.css?v=20261121a">
     <link rel="stylesheet" href="css/featured.css?v=20261128a">
+    <link rel="stylesheet" href="css/markdown.css?v=20261130b">
 </head>
 
 
@@ -819,8 +820,11 @@
                 <textarea id="editDescription" placeholder="输入附加包简介..."></textarea>
             </div>
             <div class="modal-field">
-                <label>描述 <span class="field-hint">（详情页显示在简介下方，可写玩法、内容、注意事项等）</span></label>
-                <textarea id="editDetailDesc" maxlength="10000" placeholder="选填，支持换行；可用 [文字](链接) 自定义超链接，直接贴 B 站视频链接可内嵌播放" style="min-height:110px;"></textarea>
+                <div class="label-with-action">
+                    <label>描述 <span class="field-hint">（支持 Markdown、多字色、B 站视频内嵌）</span></label>
+                    <button type="button" class="btn-md-open" id="openMdEditorBtn">📝 打开 Markdown 编辑器</button>
+                </div>
+                <textarea id="editDetailDesc" maxlength="10000" placeholder="选填，支持 Markdown 与多字色；点右上角可打开独立编辑器实时预览" style="min-height:110px;"></textarea>
             </div>
             <label class="featured-check" id="editFeaturedWrap">
                 <input type="checkbox" id="editFeatured">
@@ -1075,6 +1079,56 @@
         </div>
     </div>
 
+    <!-- 独立 Markdown 编辑器弹窗（仅用于描述） -->
+    <div class="modal-overlay" id="mdEditorModal">
+        <div class="md-editor-card">
+            <div class="md-editor-head">
+                <h3>📝 描述 Markdown 编辑器</h3>
+                <div class="md-mobile-tabs">
+                    <button type="button" class="active" data-md-tab="edit">编辑</button>
+                    <button type="button" data-md-tab="preview">预览</button>
+                </div>
+            </div>
+            <div class="md-toolbar">
+                <button type="button" class="md-tool-btn" data-md-tool="h2" title="二级标题">H2</button>
+                <button type="button" class="md-tool-btn" data-md-tool="h3" title="三级标题">H3</button>
+                <button type="button" class="md-tool-btn" data-md-tool="bold" title="加粗"><b>B</b></button>
+                <button type="button" class="md-tool-btn" data-md-tool="italic" title="斜体"><i>I</i></button>
+                <button type="button" class="md-tool-btn" data-md-tool="strike" title="删除线"><s>S</s></button>
+                <button type="button" class="md-tool-btn" data-md-tool="code" title="行内代码">`代码`</button>
+                <span class="md-tool-sep"></span>
+                <button type="button" class="md-tool-btn" data-md-tool="quote" title="引用">引用</button>
+                <button type="button" class="md-tool-btn" data-md-tool="ul" title="无序列表">列表</button>
+                <button type="button" class="md-tool-btn" data-md-tool="ol" title="有序列表">1.2.3</button>
+                <button type="button" class="md-tool-btn" data-md-tool="hr" title="分割线">分割线</button>
+                <span class="md-tool-sep"></span>
+                <button type="button" class="md-tool-btn" data-md-tool="link" title="自定义文字链接">🔗 链接</button>
+                <button type="button" class="md-tool-btn" data-md-tool="img" title="插入图片">🖼 图片</button>
+                <button type="button" class="md-tool-btn" data-md-tool="bili" title="插入 B 站视频">📺 B站</button>
+                <span class="md-tool-sep"></span>
+                <span class="md-color-group">
+                    <span class="md-color-label">字色</span>
+                    <span id="mdColorPalette" style="display:inline-flex;align-items:center;gap:0.3rem;"></span>
+                </span>
+            </div>
+            <div class="md-editor-panes">
+                <div class="md-pane-edit">
+                    <textarea id="mdEditorInput" maxlength="10000" placeholder="支持 Markdown 语法、多字色（{color:#e53935}文字{/color}）、站内链接自动转中文名、直接贴 B 站视频链接内嵌播放…"></textarea>
+                </div>
+                <div class="md-pane-preview">
+                    <div class="ip-desc md-body" id="mdEditorPreview"></div>
+                </div>
+            </div>
+            <div class="md-editor-foot">
+                <span class="md-editor-count" id="mdEditorCount">0 / 10000</span>
+                <div class="md-editor-actions">
+                    <button type="button" class="btn" id="mdEditorCancelBtn" style="background:var(--bg-tag);color:var(--text-main);">取消</button>
+                    <button type="button" class="btn btn-primary" id="mdEditorSaveBtn">✓ 完成并回填</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="js/config.js?v=20261121a" defer></script>
     <script src="js/utils.js?v=20261128b" defer></script>
     <script src="js/data.js?v=20261121a" defer></script>
@@ -1086,7 +1140,8 @@
     <script src="js/submissions.js?v=20261128a" defer></script>
     <script src="js/gm.js?v=20261128a" defer></script>
     <script src="js/account.js?v=20261121a" defer></script>
-    <script src="js/item-page.js?v=20261128d" defer></script>
+    <script src="js/item-page.js?v=20261130b" defer></script>
+    <script src="js/markdown.js?v=20261130b" defer></script>
     <script src="js/ratings.js?v=20261121a" defer></script>
     <script src="js/comments.js?v=20261121a" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>
@@ -1097,7 +1152,7 @@
     <script src="js/router.js?v=20261121a" defer></script>
     <script src="js/sort.js?v=20261121a" defer></script>
     <script src="js/ui.js?v=20261121a" defer></script>
-    <script src="js/main.js?v=20261121a" defer></script>
+    <script src="js/main.js?v=20261130b" defer></script>
 </body>
 
 </html>
