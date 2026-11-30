@@ -76,7 +76,7 @@
     <link rel="stylesheet" href="css/avatar.css?v=20261121a">
     <link rel="stylesheet" href="css/user-space.css?v=20261121a">
     <link rel="stylesheet" href="css/featured.css?v=20261128a">
-    <link rel="stylesheet" href="css/markdown.css?v=20261130b">
+    <link rel="stylesheet" href="css/markdown.css?v=20261130c">
 </head>
 
 
@@ -1085,8 +1085,9 @@
             <div class="md-editor-head">
                 <h3>📝 描述 Markdown 编辑器</h3>
                 <div class="md-mobile-tabs">
-                    <button type="button" class="active" data-md-tab="edit">编辑</button>
-                    <button type="button" data-md-tab="preview">预览</button>
+                    <button type="button" data-md-tab="edit">编辑</button>
+                    <button type="button" class="active" data-md-tab="split">分屏预览</button>
+                    <button type="button" data-md-tab="preview">全屏预览</button>
                 </div>
             </div>
             <div class="md-toolbar">
@@ -1100,6 +1101,8 @@
                 <button type="button" class="md-tool-btn" data-md-tool="quote" title="引用">引用</button>
                 <button type="button" class="md-tool-btn" data-md-tool="ul" title="无序列表">列表</button>
                 <button type="button" class="md-tool-btn" data-md-tool="ol" title="有序列表">1.2.3</button>
+                <button type="button" class="md-tool-btn" data-md-tool="center" title="居中排版">居中</button>
+                <button type="button" class="md-tool-btn" data-md-tool="right" title="右对齐排版">右对齐</button>
                 <button type="button" class="md-tool-btn" data-md-tool="hr" title="分割线">分割线</button>
                 <span class="md-tool-sep"></span>
                 <button type="button" class="md-tool-btn" data-md-tool="link" title="自定义文字链接">🔗 链接</button>
@@ -1141,7 +1144,7 @@
     <script src="js/gm.js?v=20261128a" defer></script>
     <script src="js/account.js?v=20261121a" defer></script>
     <script src="js/item-page.js?v=20261130b" defer></script>
-    <script src="js/markdown.js?v=20261130b" defer></script>
+    <script src="js/markdown.js?v=20261130c" defer></script>
     <script src="js/ratings.js?v=20261121a" defer></script>
     <script src="js/comments.js?v=20261121a" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>

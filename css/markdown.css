@@ -67,6 +67,23 @@
     border-radius: 12px;
     box-shadow: 0 4px 14px rgba(15, 40, 70, 0.1);
 }
+.md-body .md-align-center {
+    text-align: center;
+    margin: 0.5rem 0;
+}
+.md-body .md-align-center .md-img,
+.md-body .md-align-center .ip-video-card {
+    margin-left: auto;
+    margin-right: auto;
+}
+.md-body .md-align-right {
+    text-align: right;
+    margin: 0.5rem 0;
+}
+.md-body .md-align-right .md-img,
+.md-body .md-align-right .ip-video-card {
+    margin-left: auto;
+}
 
 /* 编辑弹窗「描述」行右侧的 Markdown 编辑器入口按钮 */
 .label-with-action {
@@ -125,7 +142,7 @@
     color: var(--text-main);
 }
 .md-mobile-tabs {
-    display: none;
+    display: flex;
     gap: 0.35rem;
 }
 .md-mobile-tabs button {
@@ -263,6 +280,14 @@
     gap: 0.6rem;
 }
 
+#mdEditorModal[data-md-mode="edit"] .md-editor-panes,
+#mdEditorModal[data-md-mode="preview"] .md-editor-panes {
+    grid-template-columns: 1fr;
+}
+#mdEditorModal[data-md-mode="edit"] .md-pane-preview { display: none; }
+#mdEditorModal[data-md-mode="edit"] .md-pane-edit { border-right: none; }
+#mdEditorModal[data-md-mode="preview"] .md-pane-edit { display: none; }
+
 @media (max-width: 760px) {
     .md-editor-card {
         width: 100vw;
@@ -270,10 +295,6 @@
         max-height: 100dvh;
         border-radius: 0;
     }
-    .md-mobile-tabs { display: flex; }
-    .md-editor-panes { grid-template-columns: 1fr; }
-    .md-pane-preview { display: none; }
-    #mdEditorModal.mobile-preview .md-pane-edit { display: none; }
-    #mdEditorModal.mobile-preview .md-pane-preview { display: block; }
+    .md-mobile-tabs [data-md-tab="split"] { display: none; }
     .md-toolbar { padding: 0.5rem 0.75rem; gap: 0.3rem; }
 }
