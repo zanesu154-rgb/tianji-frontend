@@ -76,7 +76,7 @@
     <link rel="stylesheet" href="css/avatar.css?v=20261121a">
     <link rel="stylesheet" href="css/user-space.css?v=20261121a">
     <link rel="stylesheet" href="css/featured.css?v=20261128a">
-    <link rel="stylesheet" href="css/markdown.css?v=20261130d">
+    <link rel="stylesheet" href="css/markdown.css?v=20261130e">
 </head>
 
 
@@ -1087,6 +1087,38 @@
                 <span class="bili-head-title">编辑描述</span>
                 <button type="button" class="bili-done-btn" id="mdEditorSaveBtn">完成</button>
             </div>
+            <!-- 电脑端专用顶部工具栏 -->
+            <div class="bili-desktop-bar">
+                <button type="button" class="bili-dt-btn" data-md-cmd="h1" title="一级标题">H1</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="h2" title="二级标题">H2</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="h3" title="三级标题">H3</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="p" title="正文">正文</button>
+                <span class="bili-dt-sep"></span>
+                <button type="button" class="bili-dt-btn" data-md-cmd="bold" title="加粗"><b>B</b></button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="italic" title="斜体"><i>I</i></button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="underline" title="下划线"><u>U</u></button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="strike" title="删除线"><s>S</s></button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="clear" title="清除格式">Tₓ</button>
+                <span class="bili-dt-sep"></span>
+                <button type="button" class="bili-dt-btn" data-md-cmd="left" title="左对齐">左</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="center" title="居中对齐">居中</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="right" title="右对齐">右</button>
+                <span class="bili-dt-sep"></span>
+                <button type="button" class="bili-dt-btn" data-md-cmd="ul" title="无序列表">• 列表</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="ol" title="有序列表">1. 列表</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="quote" title="引用">引用</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="hr" title="分割线">分割线</button>
+                <span class="bili-dt-sep"></span>
+                <button type="button" class="bili-dt-btn" data-md-cmd="img" title="插入图片">🖼</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="link" title="插入自定义链接">🔗</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="bili" title="插入 B 站视频">📺</button>
+                <span class="bili-dt-sep"></span>
+                <button type="button" class="bili-dt-btn" data-md-cmd="undo" title="撤销">↶</button>
+                <button type="button" class="bili-dt-btn" data-md-cmd="redo" title="重做">↷</button>
+                <span class="bili-dt-sep"></span>
+                <span class="bili-dt-colors"><span class="bili-dt-label">字色</span><span id="mdDesktopFg" class="bili-dt-dots"></span></span>
+                <span class="bili-dt-colors"><span class="bili-dt-label">背景</span><span id="mdDesktopBg" class="bili-dt-dots"></span></span>
+            </div>
             <div class="bili-body-wrap">
                 <div class="bili-wysiwyg md-body" id="mdWysiwyg" contenteditable="true" data-placeholder="请输入描述正文（所见即所得，无需切换预览）"></div>
                 <span class="bili-word-count" id="mdEditorCount">0 / 10000</span>
@@ -1169,7 +1201,7 @@
     <script src="js/gm.js?v=20261128a" defer></script>
     <script src="js/account.js?v=20261121a" defer></script>
     <script src="js/item-page.js?v=20261130b" defer></script>
-    <script src="js/markdown.js?v=20261130d" defer></script>
+    <script src="js/markdown.js?v=20261130e" defer></script>
     <script src="js/ratings.js?v=20261121a" defer></script>
     <script src="js/comments.js?v=20261121a" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>
