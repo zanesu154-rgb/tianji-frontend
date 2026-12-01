@@ -64,9 +64,52 @@ async function loadGmClicksPage() {
         summary.textContent = e.message || '加载失败';
     }
 }
+function renderGmClicksDailyTable(daily) {
+    const box = document.getElementById('gmClicksDailyBox');
+    if (!box) return;
+    if (!Array.isArray(daily) || !daily.length) {
+        box.style.display = 'none';
+        return;
+    }
+    const max = Math.max(1, ...daily.map(d => Number(d.total) || 0));
+    const sum30 = daily.reduce((acc, d) => acc + (Number(d.total) || 0), 0);
+    box.style.display = '';
+    box.innerHTML = `
+        <div class="gm-daily-head">
+            <span class="gm-daily-title">📅 最近 30 天每日点击量</span>
+            <span class="gm-daily-sub">30 天合计 ${sum30} 次 · 可上下滑动</span>
+        </div>
+        <div class="gm-daily-scroll">
+            <table class="gm-daily-table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>总点击</th>
+                        <th>跳转</th>
+                        <th>复制</th>
+                        <th class="gm-daily-bar-col">占比</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${daily.map((d, idx) => {
+                        const pct = Math.round(((Number(d.total) || 0) / max) * 100);
+                        return `<tr class="${idx === 0 ? 'is-today' : ''}">
+                            <td>${escapeHtml(d.date)}${idx === 0 ? ' <span class="gm-today-tag">今日</span>' : ''}</td>
+                            <td class="num strong">${Number(d.total) || 0}</td>
+                            <td class="num">${Number(d.open) || 0}</td>
+                            <td class="num">${Number(d.copy) || 0}</td>
+                            <td class="gm-daily-bar-col"><span class="gm-daily-bar"><i style="width:${pct}%"></i></span></td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>`;
+}
+
 function renderGmClicksPage() {
     const data = gmClicksPageData;
     if (!data) return;
+    renderGmClicksDailyTable(data.daily30);
     const q = document.getElementById('gmClicksSearch').value.trim().toLowerCase();
     // 排名按全部数据算，搜索只是筛选
     const rows = data.ranking.map((r, i) => [r, i]).filter(([r]) => !q

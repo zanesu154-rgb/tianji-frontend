@@ -235,3 +235,91 @@
     white-space: pre-wrap;
     word-break: break-word;
 }
+
+/* ==================== 链接点击量：近 30 天每日可滑动表格 ==================== */
+.gm-daily-box {
+    margin: 0.75rem 0 1rem;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    background: var(--bg-card);
+    overflow: hidden;
+}
+.gm-daily-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg-tag);
+}
+.gm-daily-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.gm-daily-sub {
+    font-size: 0.76rem;
+    color: var(--text-light);
+}
+.gm-daily-scroll {
+    max-height: 280px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.gm-daily-table {
+    width: 100%;
+    min-width: 360px;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+.gm-daily-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg-card);
+    color: var(--text-light);
+    font-weight: 600;
+    text-align: left;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+}
+.gm-daily-table tbody td {
+    padding: 0.48rem 0.8rem;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-sub);
+    white-space: nowrap;
+}
+.gm-daily-table tbody tr:last-child td { border-bottom: none; }
+.gm-daily-table tbody tr.is-today td {
+    background: var(--accent-light);
+    color: var(--text-main);
+}
+.gm-daily-table td.num { font-variant-numeric: tabular-nums; }
+.gm-daily-table td.strong { font-weight: 700; color: var(--text-main); }
+.gm-today-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    margin-left: 0.2rem;
+    vertical-align: middle;
+}
+.gm-daily-bar-col { width: 32%; }
+.gm-daily-bar {
+    display: block;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-tag);
+    overflow: hidden;
+}
+.gm-daily-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+}
