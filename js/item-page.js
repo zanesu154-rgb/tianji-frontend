@@ -378,6 +378,8 @@ function shareItem(item) {
             : '<span>🌌</span>'}</div>`;
     document.getElementById('shareUrl').textContent = shareTarget.url;
     document.getElementById('shareSystemBtn').style.display = canSystemShare() ? '' : 'none';
+    const posterWrap = document.getElementById('sharePosterWrap');
+    if (posterWrap) posterWrap.style.display = 'none';
     document.getElementById('shareModal').classList.add('show');
 }
 
@@ -386,6 +388,7 @@ function closeShareModal() {
 }
 
 function setupShareEvents() {
+    if (typeof setupSharePosterEvents === 'function') setupSharePosterEvents();
     document.getElementById('shareCopyBtn').addEventListener('click', () => {
         if (!shareTarget) return;
         const url = shareTarget.url;

@@ -65,7 +65,7 @@
     <link rel="stylesheet" href="css/home.css?v=20261121a">
     <link rel="stylesheet" href="css/nav.css?v=20261121a">
     <link rel="stylesheet" href="css/account.css?v=20261121a">
-    <link rel="stylesheet" href="css/item-page.css?v=20261128d">
+    <link rel="stylesheet" href="css/item-page.css?v=20261202a">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
     <link rel="stylesheet" href="css/gm.css?v=20261201a">
     <link rel="stylesheet" href="css/features.css?v=20261128a">
@@ -346,10 +346,18 @@
             <div class="share-url" id="shareUrl"></div>
             <div class="share-actions">
                 <button class="btn btn-primary" id="shareCopyBtn">📋 复制链接</button>
+                <button class="btn" id="sharePosterBtn" style="background:var(--accent-light);color:var(--accent-text);">🖼️ 生成分享卡片图</button>
                 <button class="btn" id="shareSystemBtn" style="display:none;">📤 分享到…</button>
             </div>
-            <p class="share-tip">单独发送这条链接，QQ、Telegram、Discord 等会显示成上面这样的卡片，点击即可打开。
-                微信只能显示为普通链接。</p>
+            <div class="share-poster-wrap" id="sharePosterWrap" style="display:none;">
+                <img id="sharePosterImg" alt="分享卡片图">
+                <div class="share-poster-actions">
+                    <button class="btn btn-primary" id="sharePosterSaveBtn">💾 保存卡片图</button>
+                    <button class="btn" id="sharePosterNativeBtn" style="display:none;background:var(--bg-tag);color:var(--text-main);">📤 直接发给好友</button>
+                </div>
+                <p class="share-poster-hint">手机端也可长按上方图片直接保存或转发到微信 / QQ</p>
+            </div>
+            <p class="share-tip">微信 / QQ 群推荐点「生成分享卡片图」直接发图，不受域名限制；Discord / Telegram 可直接发链接。</p>
             <button class="share-close" id="shareCloseBtn" aria-label="关闭">✕</button>
         </div>
     </div>
@@ -1201,7 +1209,8 @@
     <script src="js/submissions.js?v=20261128a" defer></script>
     <script src="js/gm.js?v=20261201a" defer></script>
     <script src="js/account.js?v=20261121a" defer></script>
-    <script src="js/item-page.js?v=20261130b" defer></script>
+    <script src="js/item-page.js?v=20261202a" defer></script>
+    <script src="js/share-poster.js?v=20261202a" defer></script>
     <script src="js/markdown.js?v=20261130e" defer></script>
     <script src="js/ratings.js?v=20261121a" defer></script>
     <script src="js/comments.js?v=20261121a" defer></script>
