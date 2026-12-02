@@ -774,3 +774,31 @@
     color: var(--text-light);
     line-height: 1.6;
 }
+
+/* ==================== 分享卡片图预览 ==================== */
+.share-poster-wrap {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--border-light);
+    text-align: center;
+}
+.share-poster-wrap img {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 40, 70, 0.16);
+    display: block;
+    margin: 0 auto 0.75rem;
+}
+.share-poster-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.share-poster-hint {
+    margin: 0.45rem 0 0;
+    font-size: 0.74rem;
+    color: var(--text-light);
+}
