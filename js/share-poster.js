@@ -72,9 +72,10 @@ async function generateSharePoster() {
 
     try {
         const coverUrl = itemImages(item)[0] || '';
+        const proxyCoverUrl = coverUrl ? `${API_BASE}/items/${encodeURIComponent(item.id)}/cover` : '';
         const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(url)}`;
         const [coverImg, fallbackImg, qrImg] = await Promise.all([
-            coverUrl ? loadCorsImage(coverUrl) : Promise.resolve(null),
+            proxyCoverUrl ? loadCorsImage(proxyCoverUrl).then(img => img || loadCorsImage(coverUrl)) : Promise.resolve(null),
             loadCorsImage('img/share-card.jpg'),
             loadCorsImage(qrUrl)
         ]);

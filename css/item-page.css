@@ -802,3 +802,15 @@
     font-size: 0.74rem;
     color: var(--text-light);
 }
+
+/* 分享弹窗操作按钮：允许换行，卡片图按钮独占一行不挤压 */
+.share-actions {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+.share-actions .btn {
+    min-width: 0;
+}
+#sharePosterBtn {
+    flex: 1 1 100%;
+}
