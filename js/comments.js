@@ -65,7 +65,8 @@ function cmAvatarInner(c) {
 }
 
 function cmName(c) {
-    return cmSpaceLink(c, `<span class="cm-user${c.is_admin ? ' admin' : ''}">${escapeHtml(c.username)}</span>`);
+    return cmSpaceLink(c, `<span class="cm-user${c.is_admin ? ' admin' : ''}">${escapeHtml(c.username)}</span>`)
+        + (!c.is_admin ? titleBadgeHtml(c.title, c.title_color) : '');
 }
 
 function cmCanDelete(c) {

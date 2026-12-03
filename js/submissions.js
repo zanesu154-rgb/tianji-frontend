@@ -61,6 +61,25 @@ async function loadMySubmissions() {
 
 const SUB_FIELDS = ['subOriginal', 'subTranslated', 'subAuthor', 'subOriginalLink', 'subTranslationLink', 'subAuthorLink', 'subDescription'];
 let submitKind = 'full';
+let subQuota = null;
+
+function renderSubQuota() {
+    const el = document.getElementById('subQuotaHint');
+    if (!el) return;
+    if (!subQuota) { el.textContent = ''; return; }
+    const q = submitKind === 'request' ? subQuota.request : subQuota.full;
+    const label = submitKind === 'request' ? '求汉化' : '投成品';
+    const extra = submitKind === 'request' ? '（对已有请求 +1 不占次数）' : '';
+    el.textContent = `今日「${label}」剩余 ${q.remaining} / ${q.limit} 次${extra}`;
+    el.classList.toggle('exhausted', q.remaining <= 0);
+}
+
+async function refreshSubQuota() {
+    try {
+        subQuota = await api('GET', '/submissions/quota');
+        renderSubQuota();
+    } catch (e) { }
+}
 
 // 投成品 / 求汉化 切换：求汉化只需要英文名 + 一个链接
 function setSubmitKind(kind) {
@@ -82,6 +101,7 @@ function setSubmitKind(kind) {
         : '作者直链';
     document.getElementById('subAuthorLink').placeholder = req ? 'https://...' : '可选';
     document.getElementById('subSubmitBtn').textContent = req ? '🙋 提交请求' : '📤 提交投稿';
+    renderSubQuota();
 }
 
 function openSubmitModal(kind) {
@@ -98,6 +118,7 @@ function openSubmitModal(kind) {
     document.getElementById('subCategory').value = 'addon';
     setSubmitKind(typeof kind === 'string' ? kind : 'full');
     document.getElementById('submitModal').classList.add('show');
+    refreshSubQuota();
     setTimeout(() => document.getElementById('subOriginal').focus(), 100);
 }
 

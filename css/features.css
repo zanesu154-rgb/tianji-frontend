@@ -716,3 +716,67 @@ a.tool-card:hover {
     color: var(--text-light);
     white-space: nowrap;
 }
+
+/* ==================== 用户自定义头衔徽章 ==================== */
+.user-title-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.5rem;
+    margin-left: 0.35rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+    vertical-align: middle;
+    border: 1px solid transparent;
+}
+.user-title-badge.title-gold   { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.user-title-badge.title-blue   { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+.user-title-badge.title-green  { background: #dcfce7; color: #166534; border-color: #86efac; }
+.user-title-badge.title-purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+.user-title-badge.title-pink   { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
+
+[data-theme="dark"] .user-title-badge.title-gold   { background: #3d3012; color: #fcd34d; border-color: #785d1a; }
+[data-theme="dark"] .user-title-badge.title-blue   { background: #102a43; color: #7dd3fc; border-color: #1e4e79; }
+[data-theme="dark"] .user-title-badge.title-green  { background: #12311f; color: #86efac; border-color: #1f5c39; }
+[data-theme="dark"] .user-title-badge.title-purple { background: #2c1642; color: #d8b4fe; border-color: #5b2c87; }
+[data-theme="dark"] .user-title-badge.title-pink   { background: #3e1429; color: #f9a8d4; border-color: #832252; }
+
+/* GM 授予头衔弹窗 */
+.gm-title-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+.gm-title-color-btn {
+    border: 2px solid transparent;
+    background: var(--bg-tag);
+    border-radius: 10px;
+    padding: 0.25rem 0.4rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.gm-title-color-btn .user-title-badge { margin-left: 0; }
+.gm-title-color-btn.active { border-color: var(--accent); background: var(--accent-light); }
+.gm-title-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    background: var(--bg-tag);
+    margin-bottom: 0.4rem;
+}
+.gm-title-preview-label { font-size: 0.78rem; color: var(--text-light); }
+.gm-title-preview-name { font-size: 0.9rem; font-weight: 600; color: var(--text-main); }
+
+/* 投稿每日剩余额度提示 */
+.sub-quota-hint {
+    margin: -0.35rem 0 0.85rem;
+    font-size: 0.78rem;
+    color: var(--accent-text);
+    text-align: center;
+}
+.sub-quota-hint:empty { display: none; }
+.sub-quota-hint.exhausted { color: #dc2626; font-weight: 600; }

@@ -68,7 +68,7 @@
     <link rel="stylesheet" href="css/item-page.css?v=20261202b">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
     <link rel="stylesheet" href="css/gm.css?v=20261201a">
-    <link rel="stylesheet" href="css/features.css?v=20261203a">
+    <link rel="stylesheet" href="css/features.css?v=20261203c">
     <link rel="stylesheet" href="css/cards.css?v=20261121a">
     <link rel="stylesheet" href="css/comments.css?v=20261121a">
     <link rel="stylesheet" href="css/my-addons.css?v=20261121a">
@@ -1001,6 +1001,7 @@
                 <button type="button" class="sub-kind-tab" data-sub-kind="request">🙋 求汉化</button>
             </div>
             <p class="sub-kind-hint" id="subKindHint">分享你找到的汉化资源，审核通过后会上架到展示区。</p>
+            <div class="sub-quota-hint" id="subQuotaHint"></div>
             <div class="modal-field">
                 <label>资源名称（英文原名）<span class="required-mark">*</span></label>
                 <input type="text" id="subOriginal" autocomplete="off" maxlength="200" placeholder="例如：Better On Bedrock">
@@ -1141,6 +1142,36 @@
         </div>
     </div>
 
+    <!-- 授予用户自定义头衔弹窗（管理员） -->
+    <div class="modal-overlay" id="titleModal">
+        <div class="modal-card" style="max-width:440px;">
+            <h3 id="gmTitleModalHeading">🏅 授予头衔</h3>
+            <div class="modal-field">
+                <label>头衔文字 <span class="field-hint">（最多 12 字，留空保存则移除头衔）</span></label>
+                <input type="text" id="gmTitleInput" maxlength="12" autocomplete="off" placeholder="例如：测试先锋、资深汉化者、建站元老">
+            </div>
+            <div class="modal-field">
+                <label>头衔配色</label>
+                <div class="gm-title-colors" id="gmTitleColors">
+                    <button type="button" class="gm-title-color-btn active" data-title-color="gold"><span class="user-title-badge title-gold">金色</span></button>
+                    <button type="button" class="gm-title-color-btn" data-title-color="blue"><span class="user-title-badge title-blue">海蓝</span></button>
+                    <button type="button" class="gm-title-color-btn" data-title-color="green"><span class="user-title-badge title-green">翠绿</span></button>
+                    <button type="button" class="gm-title-color-btn" data-title-color="purple"><span class="user-title-badge title-purple">紫韵</span></button>
+                    <button type="button" class="gm-title-color-btn" data-title-color="pink"><span class="user-title-badge title-pink">樱粉</span></button>
+                </div>
+            </div>
+            <div class="gm-title-preview-box">
+                <span class="gm-title-preview-label">效果预览：</span>
+                <span id="gmTitlePreview"></span>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" id="gmTitleRemoveBtn" style="display:none;">移除</button>
+                <button type="button" class="btn" id="gmTitleCancelBtn" style="background:var(--bg-tag);color:var(--text-main);">取消</button>
+                <button type="button" class="btn btn-primary" id="gmTitleSaveBtn">✓ 确认授予</button>
+            </div>
+        </div>
+    </div>
+
     <!-- B 站专栏风格所见即所得编辑器（仅用于描述，无标题栏） -->
     <div class="modal-overlay" id="mdEditorModal">
         <div class="bili-editor-card">
@@ -1252,23 +1283,23 @@
     </div>
 
     <script src="js/config.js?v=20261121a" defer></script>
-    <script src="js/utils.js?v=20261128b" defer></script>
+    <script src="js/utils.js?v=20261203c" defer></script>
     <script src="js/data.js?v=20261121a" defer></script>
     <script src="js/announcement.js?v=20261121a" defer></script>
     <script src="js/list.js?v=20261121a" defer></script>
     <script src="js/edit.js?v=20261128e" defer></script>
     <script src="js/auth.js?v=20261121a" defer></script>
-    <script src="js/messages.js?v=20261130a" defer></script>
-    <script src="js/submissions.js?v=20261128a" defer></script>
-    <script src="js/gm.js?v=20261203b" defer></script>
+    <script src="js/messages.js?v=20261203c" defer></script>
+    <script src="js/submissions.js?v=20261203c" defer></script>
+    <script src="js/gm.js?v=20261203c" defer></script>
     <script src="js/account.js?v=20261121a" defer></script>
     <script src="js/item-page.js?v=20261202a" defer></script>
     <script src="js/share-poster.js?v=20261202b" defer></script>
     <script src="js/markdown.js?v=20261130e" defer></script>
     <script src="js/ratings.js?v=20261121a" defer></script>
-    <script src="js/comments.js?v=20261121a" defer></script>
+    <script src="js/comments.js?v=20261203c" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>
-    <script src="js/user-space.js?v=20261121a" defer></script>
+    <script src="js/user-space.js?v=20261203c" defer></script>
     <script src="js/featured.js?v=20261121a" defer></script>
     <script src="js/testing.js?v=20261121a" defer></script>
     <script src="js/app-shell.js?v=20261121a" defer></script>

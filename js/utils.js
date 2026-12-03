@@ -16,6 +16,14 @@ function avatarHtml(key, name, cls = '') {
     return `<span class="avatar avatar-letter ${cls}" style="background:${AVATAR_COLORS[h % AVATAR_COLORS.length]}" aria-hidden="true">${escapeHtml(Array.from(n)[0] || '?')}</span>`;
 }
 
+const TITLE_COLOR_SET = new Set(['gold', 'blue', 'green', 'purple', 'pink']);
+function titleBadgeHtml(title, color) {
+    const t = String(title || '').trim();
+    if (!t) return '';
+    const c = TITLE_COLOR_SET.has(color) ? color : 'gold';
+    return `<span class="user-title-badge title-${c}">${escapeHtml(t)}</span>`;
+}
+
 function escapeHtml(text) {
     if (text === null || text === undefined) return '';
     return String(text)
