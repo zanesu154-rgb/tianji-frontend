@@ -71,8 +71,99 @@ function setupAvatarEvents() {
     });
 }
 
+// ==================== 我的头衔与成就进度 ====================
+let myTitlesData = null;
+
+async function loadMyTitles() {
+    const sec = document.getElementById('myTitlesSection');
+    const body = document.getElementById('myTitlesBody');
+    if (!sec || !body) return;
+    if (!isLoggedIn() || isAdmin) {
+        sec.style.display = 'none';
+        return;
+    }
+    sec.style.display = '';
+    try {
+        myTitlesData = await api('GET', '/users/me/titles');
+        renderMyTitles();
+    } catch (e) {
+        body.innerHTML = `<div class="account-hint">${escapeHtml(e.message || '加载失败')}</div>`;
+    }
+}
+
+function renderMyTitles() {
+    const body = document.getElementById('myTitlesBody');
+    if (!body || !myTitlesData) return;
+    const { current, unlocked, progress } = myTitlesData;
+    const curTitle = (current && current.title) || '';
+    const curColor = (current && current.color) || 'gold';
+
+    const unlockedHtml = unlocked.length
+        ? `<div class="my-titles-list">
+            <button type="button" class="my-title-opt${!curTitle ? ' active' : ''}" data-equip-title="">不佩戴</button>
+            ${unlocked.map(u => {
+                const on = curTitle === u.title && curColor === u.color;
+                return `<button type="button" class="my-title-opt${on ? ' active' : ''}" data-equip-title="${escapeHtml(u.key)}" title="${escapeHtml(u.source)}">
+                    ${titleBadgeHtml(u.title, u.color)}
+                    ${on ? '<span class="my-title-equipped">佩戴中</span>' : ''}
+                </button>`;
+            }).join('')}
+        </div>`
+        : '<div class="account-hint" style="margin:0;">暂未解锁任何头衔，完成下方成就即可自动解锁～</div>';
+
+    const progressHtml = (progress || []).map(p => {
+        if (p.special) {
+            const done = p.value >= 1;
+            return `<div class="my-title-prog">
+                <div class="my-title-prog-head">
+                    <span><b>${escapeHtml(p.name)}</b> <small>${done ? '已达成 ✨' : '2026.10.1 前注册专属'}</small></span>
+                    <span>${done ? titleBadgeHtml(p.current, 'gold') : '<span class="my-title-lock">未达成</span>'}</span>
+                </div>
+            </div>`;
+        }
+        const pct = p.next ? Math.min(100, Math.round((p.value / p.next.min) * 100)) : 100;
+        const rightText = p.next
+            ? `${p.value} / ${p.next.min} ${p.unit} → <b>${escapeHtml(p.next.title)}</b>`
+            : `${p.value} ${p.unit} · 已满级 ✨`;
+        return `<div class="my-title-prog">
+            <div class="my-title-prog-head">
+                <span><b>${escapeHtml(p.name)}</b>${p.current ? ` <small>当前：${escapeHtml(p.current)}</small>` : ''}</span>
+                <span class="my-title-prog-val">${rightText}</span>
+            </div>
+            <div class="my-title-bar"><i style="width:${pct}%"></i></div>
+        </div>`;
+    }).join('');
+
+    body.innerHTML = `
+        <div class="my-titles-cur">当前佩戴：${curTitle ? titleBadgeHtml(curTitle, curColor) : '<span style="color:var(--text-light);">未佩戴</span>'}</div>
+        ${unlockedHtml}
+        <div class="my-titles-sep">成就进度</div>
+        <div class="my-titles-progs">${progressHtml}</div>`;
+}
+
 function setupAccountEvents() {
     setupAvatarEvents();
+    const titlesBody = document.getElementById('myTitlesBody');
+    if (titlesBody) {
+        titlesBody.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-equip-title]');
+            if (!btn) return;
+            const key = btn.dataset.equipTitle;
+            btn.disabled = true;
+            try {
+                const r = await api('PUT', '/users/me/title', { key });
+                if (myTitlesData) {
+                    myTitlesData.current = { title: r.title || '', color: r.title_color || 'gold' };
+                    renderMyTitles();
+                }
+                showToast(r.title ? `已佩戴头衔「${r.title}」` : '已卸下头衔');
+            } catch (err) {
+                showToast(err.message || '切换失败');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    }
     document.getElementById('accountLogoutBtn').addEventListener('click', () => {
         if (confirm('确定要退出登录吗？')) logout();
     });
