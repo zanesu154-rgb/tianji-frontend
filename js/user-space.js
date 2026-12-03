@@ -73,7 +73,7 @@ function userSpaceHtml(u) {
             <div class="us-hero-main">
                 ${avatarHtml(u.avatar, u.username, 'us-avatar')}
                 <div class="us-hero-text">
-                    <h1 class="us-name">${escapeHtml(u.username)}${u.isMe ? '<span class="us-me">我</span>' : ''}</h1>
+                    <h1 class="us-name">${escapeHtml(u.username)}${titleBadgeHtml(u.title, u.title_color)}${u.isMe ? '<span class="us-me">我</span>' : ''}</h1>
                     <div class="us-joined">${usDate(u.created_at)} 加入天际译栈</div>
                     <div class="us-stats">
                         <span><b>${u.stats.contributions}</b>投稿上架</span>

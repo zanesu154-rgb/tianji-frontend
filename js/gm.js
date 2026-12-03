@@ -547,12 +547,14 @@ function gmUserRowHtml(u) {
             <a class="gm-user-link" href="#user/${encodeURIComponent(u.id)}" title="查看空间">
                 ${avatarHtml(u.avatar, u.username, 'gm-user-avatar')}
                 <span class="gm-user-name">${escapeHtml(u.username)}</span>
+                ${titleBadgeHtml(u.title, u.title_color)}
             </a>
             <span class="gm-user-role ${u.role === 'admin' ? 'admin' : ''}">${u.role === 'admin' ? '管理员' : '普通用户'}</span>
             ${Number(u.blocked) ? '<span class="chat-blocked-tag">已拉黑</span>' : ''}
             <span class="gm-user-stat" title="审核通过的投稿 / 评论数">📤 ${subs} · 💬 ${comments}</span>
             <span class="gm-user-date">${escapeHtml(new Date(u.created_at * 1000).toLocaleDateString())}</span>
             <div class="gm-user-actions">
+                <button class="gm-btn" data-gm-title="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}" data-gm-cur-title="${escapeHtml(u.title || '')}" data-gm-cur-color="${escapeHtml(u.title_color || 'gold')}">🏅 头衔</button>
                 <button class="gm-btn" data-gm-message="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">私信</button>
                 <button class="gm-btn" data-gm-reset="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">重置密码</button>
                 <button class="gm-btn danger" data-gm-delete="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">删除</button>
@@ -849,10 +851,74 @@ function setupGmEvents() {
     document.getElementById('gmUsersList').addEventListener('click', onGmUserAction);
 
     document.getElementById('gmUserList').addEventListener('click', onGmUserAction);
+    setupGmTitleModalEvents();
+}
+
+let titleModalTarget = null;
+let titleModalColor = 'gold';
+
+function updateTitleModalPreview() {
+    const input = document.getElementById('gmTitleInput');
+    const preview = document.getElementById('gmTitlePreview');
+    if (!input || !preview || !titleModalTarget) return;
+    const t = input.value.trim();
+    preview.innerHTML = `<span class="gm-title-preview-name">${escapeHtml(titleModalTarget.name)}</span>${t ? titleBadgeHtml(t, titleModalColor) : '<span style="font-size:0.78rem;color:var(--text-light);">（无头衔）</span>'}`;
+}
+
+function openTitleModal(id, name, curTitle, curColor) {
+    titleModalTarget = { id, name };
+    titleModalColor = TITLE_COLOR_SET.has(curColor) ? curColor : 'gold';
+    document.getElementById('gmTitleModalHeading').textContent = `🏅 授予「${name}」头衔`;
+    document.getElementById('gmTitleInput').value = curTitle || '';
+    document.getElementById('gmTitleRemoveBtn').style.display = curTitle ? '' : 'none';
+    document.querySelectorAll('#gmTitleColors [data-title-color]').forEach(b => {
+        b.classList.toggle('active', b.dataset.titleColor === titleModalColor);
+    });
+    updateTitleModalPreview();
+    document.getElementById('titleModal').classList.add('show');
+    setTimeout(() => document.getElementById('gmTitleInput').focus(), 60);
+}
+
+async function saveGmUserTitle(clear) {
+    if (!titleModalTarget) return;
+    const title = clear ? '' : document.getElementById('gmTitleInput').value.trim();
+    const color = titleModalColor;
+    try {
+        await api('PUT', `/gm/users/${encodeURIComponent(titleModalTarget.id)}/title`, { title, color });
+        document.getElementById('titleModal').classList.remove('show');
+        showToast(title ? `已授予「${title}」并通知对方` : '已移除头衔');
+        titleModalTarget = null;
+        if (currentPage === 'account' && location.hash.startsWith('#account/gm-users')) loadGmUsersPage();
+        else loadGmUsers();
+    } catch (err) {
+        showToast(err.message || '操作失败');
+    }
+}
+
+function setupGmTitleModalEvents() {
+    const modal = document.getElementById('titleModal');
+    if (!modal) return;
+    document.getElementById('gmTitleInput').addEventListener('input', updateTitleModalPreview);
+    document.getElementById('gmTitleColors').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-title-color]');
+        if (!btn) return;
+        titleModalColor = btn.dataset.titleColor;
+        document.querySelectorAll('#gmTitleColors [data-title-color]').forEach(b => b.classList.toggle('active', b === btn));
+        updateTitleModalPreview();
+    });
+    document.getElementById('gmTitleCancelBtn').addEventListener('click', () => { modal.classList.remove('show'); titleModalTarget = null; });
+    document.getElementById('gmTitleSaveBtn').addEventListener('click', () => saveGmUserTitle(false));
+    document.getElementById('gmTitleRemoveBtn').addEventListener('click', () => saveGmUserTitle(true));
 }
 
 async function onGmUserAction(e) {
     {
+        const titleBtn = e.target.closest('[data-gm-title]');
+        if (titleBtn) {
+            openTitleModal(titleBtn.dataset.gmTitle, titleBtn.dataset.gmName, titleBtn.dataset.gmCurTitle, titleBtn.dataset.gmCurColor);
+            return;
+        }
+
         const msgBtn = e.target.closest('[data-gm-message]');
         if (msgBtn) {
             // 私信：打开和这个用户的对话（对方可以回复）

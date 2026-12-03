@@ -214,7 +214,7 @@ function renderAdminInbox() {
         <button class="chat-entry${c.unread ? ' unread' : ''}" data-chat-user="${escapeHtml(c.user_id)}">
             ${c.avatar ? avatarHtml(c.avatar, c.username, 'chat-entry-avatar') : `<span class="chat-entry-avatar">${escapeHtml((c.username || '?').slice(0, 1))}</span>`}
             <span class="chat-entry-main">
-                <span class="chat-entry-title">${chatNameHtml(c.username)}
+                <span class="chat-entry-title">${chatNameHtml(c.username)}${titleBadgeHtml(c.title, c.title_color)}
                     ${c.blocked ? '<span class="chat-blocked-tag">已拉黑</span>' : ''}
                     ${c.unread ? `<span class="chat-unread">${c.unread}</span>` : ''}</span>
                 <span class="chat-entry-last">${lastPreview(c.last_content, c.last_recalled, c.last_sender === 'admin')}</span>
@@ -393,7 +393,7 @@ function renderChat() {
     view.innerHTML = `
         <div class="chat-head">
             <button class="gm-btn" data-chat-back>← 返回</button>
-            <span class="chat-title">${titleHtml}${(isAdmin && !peer && chatState.blocked) || (peer && chatState.iBlocked) ? '<span class="chat-blocked-tag">已拉黑</span>' : ''}</span>
+            <span class="chat-title">${titleHtml}${chatState.user ? titleBadgeHtml(chatState.user.title, chatState.user.title_color) : ''}${(isAdmin && !peer && chatState.blocked) || (peer && chatState.iBlocked) ? '<span class="chat-blocked-tag">已拉黑</span>' : ''}</span>
             ${peer ? `<span class="chat-head-actions"><button class="gm-btn${chatState.iBlocked ? '' : ' danger'}" data-peer-block>${chatState.iBlocked ? '取消拉黑' : '拉黑'}</button></span>` : ''}
             ${!peer && isAdmin && chatState.user && !chatState.user.deleted ? `<span class="chat-head-actions">
                 <button class="gm-btn${chatState.blocked ? '' : ' danger'}" data-chat-block>${chatState.blocked ? '取消拉黑' : '拉黑'}</button>
