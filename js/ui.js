@@ -477,6 +477,24 @@ function setupMiscEvents() {
         });
     });
 
+    // 妙妙工具弹窗
+    const toolBtn = document.getElementById('menuToolBtn');
+    const toolsModal = document.getElementById('toolsModal');
+    const toolsClose = document.getElementById('toolsModalCloseBtn');
+    if (toolBtn && toolsModal) {
+        toolBtn.addEventListener('click', () => {
+            document.getElementById('menuDropdown').classList.remove('show');
+            toolsModal.classList.add('show');
+        });
+        if (toolsClose) toolsClose.addEventListener('click', () => toolsModal.classList.remove('show'));
+        let downOnTools = false;
+        toolsModal.addEventListener('pointerdown', (e) => { downOnTools = e.target === toolsModal; });
+        toolsModal.addEventListener('click', (e) => {
+            if (e.target === toolsModal && downOnTools) toolsModal.classList.remove('show');
+            downOnTools = false;
+        });
+    }
+
     // Esc 关闭最上层弹窗
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
