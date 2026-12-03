@@ -18,6 +18,7 @@ async function refreshUnread() {
     try {
         const data = await api('GET', isAdmin ? '/chats/admin/unread-count' : '/messages/unread-count');
         setUnread(data.unread);
+        if (data.newTitles && data.newTitles.length) showTitleCongratsModal(data.newTitles);
         // 对话开着时有新消息：刷新对话（会顺便标为已读）
         if (data.unread > 0 && chatState.open && currentPage === 'account') {
             if (isAdmin || (chatState.peerId ? data.dm > 0 : data.chat > 0)) loadChat(true);

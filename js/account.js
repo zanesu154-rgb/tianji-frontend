@@ -86,6 +86,7 @@ async function loadMyTitles() {
     try {
         myTitlesData = await api('GET', '/users/me/titles');
         renderMyTitles();
+        if (myTitlesData.newTitles && myTitlesData.newTitles.length) showTitleCongratsModal(myTitlesData.newTitles);
     } catch (e) {
         body.innerHTML = `<div class="account-hint">${escapeHtml(e.message || '加载失败')}</div>`;
     }
