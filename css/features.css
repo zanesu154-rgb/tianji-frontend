@@ -863,3 +863,59 @@ a.tool-card:hover {
     border-radius: 999px;
     background: var(--accent);
 }
+
+/* ==================== 解锁 / 升级头衔恭喜弹窗 ==================== */
+.title-congrats-card {
+    max-width: 400px;
+    text-align: center;
+}
+.title-congrats-icon {
+    font-size: 2.6rem;
+    line-height: 1;
+    margin-bottom: 0.45rem;
+}
+.title-congrats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin: 0.9rem 0 0.75rem;
+}
+.title-congrats-item {
+    padding: 0.7rem 0.85rem;
+    border-radius: 14px;
+    background: var(--bg-tag);
+    border: 1px solid var(--border-light);
+}
+.title-congrats-badges {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+.title-congrats-badges .user-title-badge {
+    margin-left: 0;
+    font-size: 0.9rem;
+    padding: 0.22rem 0.75rem;
+}
+.title-congrats-old {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    text-decoration: line-through;
+}
+.title-congrats-arrow {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    font-weight: 700;
+}
+.title-congrats-src {
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    color: var(--text-light);
+}
+.title-congrats-tip {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    line-height: 1.5;
+}

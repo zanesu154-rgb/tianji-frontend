@@ -24,6 +24,46 @@ function titleBadgeHtml(title, color) {
     return `<span class="user-title-badge title-${c}">${escapeHtml(t)}</span>`;
 }
 
+let titleCongratsBound = false;
+function showTitleCongratsModal(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    const modal = document.getElementById('titleCongratsModal');
+    const heading = document.getElementById('titleCongratsHeading');
+    const listEl = document.getElementById('titleCongratsList');
+    const tipEl = document.getElementById('titleCongratsTip');
+    if (!modal || !listEl) return;
+
+    const single = list.length === 1 ? list[0] : null;
+    heading.textContent = single
+        ? (single.upgradedFrom ? '🎉 恭喜头衔升级！' : '🎉 恭喜解锁新头衔！')
+        : `🎉 恭喜解锁 ${list.length} 个新头衔！`;
+
+    listEl.innerHTML = list.map(t => `
+        <div class="title-congrats-item">
+            <div class="title-congrats-badges">
+                ${t.upgradedFrom ? `<span class="title-congrats-old">${escapeHtml(t.upgradedFrom)}</span><span class="title-congrats-arrow">→</span>` : ''}
+                ${titleBadgeHtml(t.title, t.color)}
+            </div>
+            <div class="title-congrats-src">${escapeHtml(t.source || '')}</div>
+        </div>
+    `).join('');
+
+    const autoEquipped = list.find(t => t.autoEquipped);
+    tipEl.textContent = autoEquipped
+        ? `已为你自动佩戴「${autoEquipped.title}」，随时可在「个人资料」自由切换。`
+        : '前往「账户中心 → 个人资料」即可自由切换佩戴。';
+
+    if (!titleCongratsBound) {
+        titleCongratsBound = true;
+        document.getElementById('titleCongratsOkBtn').addEventListener('click', () => modal.classList.remove('show'));
+        document.getElementById('titleCongratsGoBtn').addEventListener('click', () => {
+            modal.classList.remove('show');
+            if (typeof showPage === 'function') showPage('account', 'profile');
+        });
+    }
+    modal.classList.add('show');
+}
+
 function escapeHtml(text) {
     if (text === null || text === undefined) return '';
     return String(text)

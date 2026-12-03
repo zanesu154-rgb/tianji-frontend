@@ -68,7 +68,7 @@
     <link rel="stylesheet" href="css/item-page.css?v=20261202b">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
     <link rel="stylesheet" href="css/gm.css?v=20261201a">
-    <link rel="stylesheet" href="css/features.css?v=20261203d">
+    <link rel="stylesheet" href="css/features.css?v=20261203e">
     <link rel="stylesheet" href="css/cards.css?v=20261121a">
     <link rel="stylesheet" href="css/comments.css?v=20261121a">
     <link rel="stylesheet" href="css/my-addons.css?v=20261121a">
@@ -1176,6 +1176,20 @@
         </div>
     </div>
 
+    <!-- 解锁 / 升级头衔恭喜弹窗 -->
+    <div class="modal-overlay" id="titleCongratsModal">
+        <div class="modal-card title-congrats-card">
+            <div class="title-congrats-icon">🎉</div>
+            <h3 id="titleCongratsHeading">恭喜解锁新头衔！</h3>
+            <div class="title-congrats-list" id="titleCongratsList"></div>
+            <p class="title-congrats-tip" id="titleCongratsTip"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn" id="titleCongratsGoBtn" style="background:var(--bg-tag);color:var(--text-main);">去头衔墙看看</button>
+                <button type="button" class="btn btn-primary" id="titleCongratsOkBtn">开心收下</button>
+            </div>
+        </div>
+    </div>
+
     <!-- B 站专栏风格所见即所得编辑器（仅用于描述，无标题栏） -->
     <div class="modal-overlay" id="mdEditorModal">
         <div class="bili-editor-card">
@@ -1287,16 +1301,16 @@
     </div>
 
     <script src="js/config.js?v=20261121a" defer></script>
-    <script src="js/utils.js?v=20261203c" defer></script>
+    <script src="js/utils.js?v=20261203e" defer></script>
     <script src="js/data.js?v=20261121a" defer></script>
     <script src="js/announcement.js?v=20261121a" defer></script>
     <script src="js/list.js?v=20261121a" defer></script>
     <script src="js/edit.js?v=20261128e" defer></script>
     <script src="js/auth.js?v=20261121a" defer></script>
-    <script src="js/messages.js?v=20261203c" defer></script>
+    <script src="js/messages.js?v=20261203e" defer></script>
     <script src="js/submissions.js?v=20261203c" defer></script>
     <script src="js/gm.js?v=20261203c" defer></script>
-    <script src="js/account.js?v=20261203d" defer></script>
+    <script src="js/account.js?v=20261203e" defer></script>
     <script src="js/item-page.js?v=20261202a" defer></script>
     <script src="js/share-poster.js?v=20261202b" defer></script>
     <script src="js/markdown.js?v=20261130e" defer></script>
