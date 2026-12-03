@@ -780,3 +780,86 @@ a.tool-card:hover {
 }
 .sub-quota-hint:empty { display: none; }
 .sub-quota-hint.exhausted { color: #dc2626; font-weight: 600; }
+
+/* ==================== 个人资料：我的头衔墙与成就进度 ==================== */
+.my-titles-card {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-tag);
+}
+.my-titles-cur {
+    font-size: 0.86rem;
+    color: var(--text-sub);
+    margin-bottom: 0.7rem;
+}
+.my-titles-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+.my-title-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.28rem 0.55rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.my-title-opt .user-title-badge { margin-left: 0; }
+.my-title-opt:hover { border-color: var(--accent); }
+.my-title-opt.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+.my-title-equipped {
+    font-size: 0.68rem;
+    color: var(--accent-text);
+    margin-left: 0.1rem;
+}
+.my-titles-sep {
+    margin: 0.9rem 0 0.55rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+}
+.my-titles-progs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+.my-title-prog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--text-main);
+    margin-bottom: 0.22rem;
+}
+.my-title-prog-head small { color: var(--text-light); font-weight: 400; }
+.my-title-prog-val { font-size: 0.76rem; color: var(--text-sub); }
+.my-title-lock { font-size: 0.74rem; color: var(--text-light); }
+.my-title-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    overflow: hidden;
+}
+.my-title-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+}

@@ -47,7 +47,8 @@ function showAccountSection(arg) {
         sec.style.display = sec.id === 'section-' + section ? 'block' : 'none';
     });
 
-    if (section === 'messages') loadMessages();
+    if (section === 'profile') loadMyTitles();
+    else if (section === 'messages') loadMessages();
     else if (section === 'my-submissions') loadMySubmissions();
     else if (section === 'gm') loadGmData();
     else if (section === 'gm-clicks') loadGmClicksPage();
