@@ -151,6 +151,45 @@ async function loadGmClickItem(itemId) {
     }
 }
 
+function renderGmVisitsDailyTable(daily) {
+    const box = document.getElementById('gmVisitsDailyBox');
+    if (!box) return;
+    if (!Array.isArray(daily) || !daily.length) {
+        box.style.display = 'none';
+        return;
+    }
+    const max = Math.max(1, ...daily.map(d => Number(d.count) || 0));
+    const sum30 = daily.reduce((acc, d) => acc + (Number(d.count) || 0), 0);
+    box.style.display = '';
+    box.innerHTML = `
+        <div class="gm-daily-head">
+            <span class="gm-daily-title">📅 最近 30 天每日访问量</span>
+            <span class="gm-daily-sub">30 天合计 ${sum30} 人次 · 可上下滑动</span>
+        </div>
+        <div class="gm-daily-scroll">
+            <table class="gm-daily-table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>访客数</th>
+                        <th class="gm-daily-bar-col">占比</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${daily.map((d, idx) => {
+                        const cnt = Number(d.count) || 0;
+                        const pct = Math.round((cnt / max) * 100);
+                        return `<tr class="${idx === 0 ? 'is-today' : ''}">
+                            <td>${escapeHtml(d.date)}${idx === 0 ? ' <span class="gm-today-tag">今日</span>' : ''}</td>
+                            <td class="num strong">${cnt}</td>
+                            <td class="gm-daily-bar-col"><span class="gm-daily-bar"><i style="width:${pct}%"></i></span></td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>`;
+}
+
 async function loadGmStats() {
     try {
         const data = await api('GET', '/gm/visits');
@@ -159,6 +198,7 @@ async function loadGmStats() {
         document.getElementById('gmPendingSubs').textContent = data.pendingSubmissions ?? 0;
         document.getElementById('gmPendingFeedback').textContent = data.pendingFeedback ?? 0;
         renderVisitChart(data.trend);
+        renderGmVisitsDailyTable(data.daily30);
     } catch (e) {
         console.error('加载访客数据失败', e);
     }
