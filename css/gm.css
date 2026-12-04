@@ -323,3 +323,22 @@
     border-radius: 999px;
     background: var(--accent);
 }
+
+/* GM 统计卡片右上角待办小红点 */
+.gm-stat-card {
+    position: relative;
+}
+.gm-stat-dot {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+}
+.gm-stat-dot.show {
+    display: block;
+}

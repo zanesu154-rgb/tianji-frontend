@@ -2,7 +2,7 @@
 
 // ==================== GM 面板 ====================
 async function loadGmData() {
-    await Promise.all([loadGmStats(), loadGmSubmissions(), loadGmFeedback(), loadGmUsers(), loadGmClicks()]);
+    await Promise.all([loadGmStats(), loadGmFeedback(), loadGmUsers(), loadGmClicks()]);
 }
 
 let gmClickDays = 7;
@@ -195,8 +195,14 @@ async function loadGmStats() {
         const data = await api('GET', '/gm/visits');
         document.getElementById('gmTodayVisits').textContent = data.today;
         document.getElementById('gmTotalUsers').textContent = data.totalUsers;
-        document.getElementById('gmPendingSubs').textContent = data.pendingSubmissions ?? 0;
-        document.getElementById('gmPendingFeedback').textContent = data.pendingFeedback ?? 0;
+        const pendingSubs = Number(data.pendingSubmissions) || 0;
+        const pendingFb = Number(data.pendingFeedback) || 0;
+        document.getElementById('gmPendingSubs').textContent = pendingSubs;
+        document.getElementById('gmPendingFeedback').textContent = pendingFb;
+        const subsDot = document.getElementById('gmSubsDot');
+        if (subsDot) subsDot.classList.toggle('show', pendingSubs > 0);
+        const fbDot = document.getElementById('gmFeedbackDot');
+        if (fbDot) fbDot.classList.toggle('show', pendingFb > 0);
         if (document.getElementById('section-gm-visits').style.display !== 'none') {
             renderGmVisitsDetail(data);
         }
@@ -271,19 +277,21 @@ async function fetchGmSubmissions() {
     return gmSubmissions;
 }
 
-// 面板预览：最新 3 条待审核
+// 面板预览：已移入独立子面板，保留安全空实现供旧调用兼容
 async function loadGmSubmissions() {
     const listEl = document.getElementById('gmSubList');
+    if (!listEl) return;
     try {
         await fetchGmSubmissions();
         const pending = gmSubmissions.filter(s => s.status === 'pending');
         const req = pending.filter(isRequestSub).length;
-        document.getElementById('gmSubPreviewCount').textContent = pending.length
-            ? `待审核 ${pending.length}（成品 ${pending.length - req} · 请求 ${req}）` : '';
+        const cntEl = document.getElementById('gmSubPreviewCount');
+        if (cntEl) cntEl.textContent = pending.length ? `待审核 ${pending.length}（成品 ${pending.length - req} · 请求 ${req}）` : '';
         listEl.innerHTML = pending.length
             ? pending.slice(0, GM_PREVIEW_N).map(gmSubCard).join('')
             : '<div class="account-empty">没有待审核的投稿 🎉</div>';
-        document.getElementById('gmSubMore').textContent = pending.length > GM_PREVIEW_N
+        const moreEl = document.getElementById('gmSubMore');
+        if (moreEl) moreEl.textContent = pending.length > GM_PREVIEW_N
             ? `还有 ${pending.length - GM_PREVIEW_N} 条待审核，进入投稿审核 ›` : '进入投稿审核 ›';
     } catch (e) {
         listEl.innerHTML = `<div class="account-empty">${escapeHtml(e.message || '加载失败')}</div>`;
@@ -478,25 +486,32 @@ async function fetchGmFeedback() {
 }
 const gmFbHtml = f => f._old ? gmOldFeedbackHtml(f) : gmCommentCardHtml(f, true);
 
-// 面板预览：反馈 3 条（待处理优先）+ 最近评论 3 条
+// 面板预览：最近评论 3 条（反馈已全部移入子面板）
 async function loadGmFeedback() {
     const listEl = document.getElementById('gmFeedbackList');
     const recentEl = document.getElementById('gmRecentComments');
     try {
         await fetchGmFeedback();
-        const open = gmFeedbackAll.filter(f => f._open);
-        document.getElementById('gmFeedbackCount').textContent = gmFeedbackAll.length ? `待处理 ${open.length} / 共 ${gmFeedbackAll.length}` : '';
-        listEl.innerHTML = open.length
-            ? open.slice(0, GM_PREVIEW_N).map(gmFbHtml).join('')
-            : `<div class="account-empty">${gmFeedbackAll.length ? '反馈都处理完了 🎉' : '暂无反馈'}</div>`;
-        document.getElementById('gmFeedbackMore').textContent = open.length > GM_PREVIEW_N
-            ? `还有 ${open.length - GM_PREVIEW_N} 条待处理，进入反馈管理 ›` : '进入反馈管理 ›';
-        document.getElementById('gmRecentCount').textContent = gmRecentAll.length ? `共 ${gmRecentAll.length} 条` : '';
-        recentEl.innerHTML = gmRecentAll.length
-            ? gmRecentAll.slice(0, GM_PREVIEW_N).map(c => gmCommentCardHtml(c, false)).join('')
-            : '<div class="account-empty">还没有评论</div>';
+        if (listEl) {
+            const open = gmFeedbackAll.filter(f => f._open);
+            const cntEl = document.getElementById('gmFeedbackCount');
+            if (cntEl) cntEl.textContent = gmFeedbackAll.length ? `待处理 ${open.length} / 共 ${gmFeedbackAll.length}` : '';
+            listEl.innerHTML = open.length
+                ? open.slice(0, GM_PREVIEW_N).map(gmFbHtml).join('')
+                : `<div class="account-empty">${gmFeedbackAll.length ? '反馈都处理完了 🎉' : '暂无反馈'}</div>`;
+            const moreEl = document.getElementById('gmFeedbackMore');
+            if (moreEl) moreEl.textContent = open.length > GM_PREVIEW_N
+                ? `还有 ${open.length - GM_PREVIEW_N} 条待处理，进入反馈管理 ›` : '进入反馈管理 ›';
+        }
+        const recentCnt = document.getElementById('gmRecentCount');
+        if (recentCnt) recentCnt.textContent = gmRecentAll.length ? `共 ${gmRecentAll.length} 条` : '';
+        if (recentEl) {
+            recentEl.innerHTML = gmRecentAll.length
+                ? gmRecentAll.slice(0, GM_PREVIEW_N).map(c => gmCommentCardHtml(c, false)).join('')
+                : '<div class="account-empty">还没有评论</div>';
+        }
     } catch (e) {
-        listEl.innerHTML = `<div class="account-empty">${escapeHtml(e.message || '加载失败')}</div>`;
+        if (recentEl) recentEl.innerHTML = `<div class="account-empty">${escapeHtml(e.message || '加载失败')}</div>`;
     }
 }
 
@@ -763,7 +778,8 @@ function setupGmEvents() {
             } catch (err) { showToast(err.message); }
         }
     };
-    document.getElementById('gmSubList').addEventListener('click', onSubAction);
+    const gmSubListEl = document.getElementById('gmSubList');
+    if (gmSubListEl) gmSubListEl.addEventListener('click', onSubAction);
     document.getElementById('gmSubsList').addEventListener('click', onSubAction);
     document.getElementById('gmSubBoards').addEventListener('click', (e) => {
         const b = e.target.closest('.gm-board');
@@ -875,6 +891,7 @@ function setupGmEvents() {
     };
     ['gmFeedbackList', 'gmRecentComments', 'gmFbList', 'gmCmList'].forEach(id => {
         const el = document.getElementById(id);
+        if (!el) return;
         el.addEventListener('click', onGmComment);
         el.addEventListener('click', onOldFeedback);
     });
