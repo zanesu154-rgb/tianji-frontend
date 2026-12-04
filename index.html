@@ -67,7 +67,7 @@
     <link rel="stylesheet" href="css/account.css?v=20261121a">
     <link rel="stylesheet" href="css/item-page.css?v=20261202b">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
-    <link rel="stylesheet" href="css/gm.css?v=20261201a">
+    <link rel="stylesheet" href="css/gm.css?v=20261204a">
     <link rel="stylesheet" href="css/features.css?v=20261203g">
     <link rel="stylesheet" href="css/cards.css?v=20261121a">
     <link rel="stylesheet" href="css/comments.css?v=20261121a">
@@ -575,33 +575,15 @@
                             <div class="gm-stat-label">注册用户</div>
                         </div>
                         <div class="gm-stat-card clickable" data-gm-go="gm-subs" title="进入投稿审核">
+                            <span class="gm-stat-dot" id="gmSubsDot" aria-hidden="true"></span>
                             <div class="gm-stat-value" id="gmPendingSubs">-</div>
                             <div class="gm-stat-label">待审投稿</div>
                         </div>
                         <div class="gm-stat-card clickable" data-gm-go="gm-feedback" title="进入反馈管理">
+                            <span class="gm-stat-dot" id="gmFeedbackDot" aria-hidden="true"></span>
                             <div class="gm-stat-value" id="gmPendingFeedback">-</div>
                             <div class="gm-stat-label">待处理反馈</div>
                         </div>
-                    </div>
-
-                    <!-- 投稿审核（预览，完整列表在独立页面） -->
-                    <div class="gm-section" id="gmSubSection">
-                        <div class="gm-section-head">
-                            <h3><a class="gm-title-link" href="#account/gm-subs">投稿审核 <span>查看全部 ›</span></a></h3>
-                            <span class="gm-preview-count" id="gmSubPreviewCount"></span>
-                        </div>
-                        <div class="sub-list" id="gmSubList">加载中...</div>
-                        <a class="gm-more-row" id="gmSubMore" href="#account/gm-subs">进入投稿审核 ›</a>
-                    </div>
-
-                    <!-- 反馈（预览） -->
-                    <div class="gm-section" id="gmFeedbackSection">
-                        <div class="gm-section-head">
-                            <h3><a class="gm-title-link" href="#account/gm-feedback">收到的反馈 <span>查看全部 ›</span></a></h3>
-                            <span class="gm-preview-count" id="gmFeedbackCount"></span>
-                        </div>
-                        <div class="gm-feedback-list" id="gmFeedbackList">加载中...</div>
-                        <a class="gm-more-row" id="gmFeedbackMore" href="#account/gm-feedback">进入反馈管理 ›</a>
                     </div>
 
                     <!-- 评论（预览） -->
@@ -1322,7 +1304,7 @@
     <script src="js/auth.js?v=20261121a" defer></script>
     <script src="js/messages.js?v=20261203e" defer></script>
     <script src="js/submissions.js?v=20261203c" defer></script>
-    <script src="js/gm.js?v=20261203g" defer></script>
+    <script src="js/gm.js?v=20261204a" defer></script>
     <script src="js/account.js?v=20261203e" defer></script>
     <script src="js/item-page.js?v=20261202a" defer></script>
     <script src="js/share-poster.js?v=20261202b" defer></script>
