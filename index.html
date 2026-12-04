@@ -68,7 +68,7 @@
     <link rel="stylesheet" href="css/item-page.css?v=20261202b">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
     <link rel="stylesheet" href="css/gm.css?v=20261201a">
-    <link rel="stylesheet" href="css/features.css?v=20261203e">
+    <link rel="stylesheet" href="css/features.css?v=20261203g">
     <link rel="stylesheet" href="css/cards.css?v=20261121a">
     <link rel="stylesheet" href="css/comments.css?v=20261121a">
     <link rel="stylesheet" href="css/my-addons.css?v=20261121a">
@@ -706,6 +706,11 @@
                         <a class="gm-back" href="#account/gm">← GM 面板</a>
                         <h2>注册用户 <span class="gm-page-count" id="gmUsersCount"></span></h2>
                     </div>
+                    <div class="gm-boards" id="gmUsersBoards" role="tablist">
+                        <button class="gm-board active" data-ufilter="all">👥 全部用户 <span class="gm-board-badge"></span></button>
+                        <button class="gm-board" data-ufilter="titled">🏅 已有头衔 <span class="gm-board-badge"></span></button>
+                        <button class="gm-board" data-ufilter="pending">⏳ 待激活头衔 <span class="gm-board-badge"></span></button>
+                    </div>
                     <div class="gm-page-tools">
                         <input class="gm-search" id="gmUsersSearch" type="search" placeholder="搜索用户名…">
                         <select class="gm-select" id="gmUsersSort">
@@ -715,6 +720,7 @@
                             <option value="comments">评论最多</option>
                             <option value="blocked">已拉黑的在前</option>
                         </select>
+                        <button class="btn btn-primary" id="gmActivateAllBtn" style="display:none;padding:0.45rem 0.9rem;font-size:0.82rem;white-space:nowrap;">⚡ 一键全部激活</button>
                     </div>
                     <div class="gm-user-list" id="gmUsersList">加载中...</div>
                     <div class="pager gm-pager" id="gmUsersPager" style="display:none;"></div>
@@ -1316,7 +1322,7 @@
     <script src="js/auth.js?v=20261121a" defer></script>
     <script src="js/messages.js?v=20261203e" defer></script>
     <script src="js/submissions.js?v=20261203c" defer></script>
-    <script src="js/gm.js?v=20261203f" defer></script>
+    <script src="js/gm.js?v=20261203g" defer></script>
     <script src="js/account.js?v=20261203e" defer></script>
     <script src="js/item-page.js?v=20261202a" defer></script>
     <script src="js/share-poster.js?v=20261202b" defer></script>

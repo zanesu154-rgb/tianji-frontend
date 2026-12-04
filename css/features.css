@@ -919,3 +919,26 @@ a.tool-card:hover {
     color: var(--text-sub);
     line-height: 1.5;
 }
+
+/* GM 注册用户：待激活头衔预览条与激活按钮 */
+.gm-user-pending-row {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-top: 0.35rem;
+    margin-top: 0.25rem;
+    border-top: 1px dashed var(--border-light);
+    font-size: 0.76rem;
+    color: var(--text-light);
+}
+.gm-user-pending-row .user-title-badge {
+    margin-left: 0;
+}
+.gm-btn-activate {
+    background: var(--accent-light) !important;
+    color: var(--accent-text) !important;
+    border-color: var(--accent-border) !important;
+    font-weight: 600;
+}
