@@ -566,7 +566,7 @@
 
                     <!-- 访客统计 + 待办 -->
                     <div class="gm-stats">
-                        <div class="gm-stat-card">
+                        <div class="gm-stat-card clickable" data-gm-go="gm-visits" title="查看访问趋势与 30 日明细">
                             <div class="gm-stat-value" id="gmTodayVisits">-</div>
                             <div class="gm-stat-label">今日访客</div>
                         </div>
@@ -632,15 +632,6 @@
                         <a class="gm-more-row" id="gmClickMore" href="#account/gm-clicks" style="display:none;"></a>
                     </div>
 
-                    <!-- 近 14 天趋势 + 近 30 天明细 -->
-                    <div class="gm-section">
-                        <h3>近 2 周访问趋势</h3>
-                        <div class="gm-chart-wrap">
-                            <svg class="gm-chart" id="gmChart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
-                        </div>
-                        <div class="gm-daily-box" id="gmVisitsDailyBox" style="display:none;"></div>
-                    </div>
-
                     <!-- 用户列表 -->
                     <div class="gm-section">
                         <div class="gm-section-head">
@@ -650,6 +641,22 @@
                         <div class="gm-user-list" id="gmUserList">加载中...</div>
                         <a class="gm-more-row" id="gmUserMore" href="#account/gm-users" style="display:none;"></a>
                     </div>
+                </section>
+
+                <!-- GM：访客统计详情（近 2 周趋势 + 近 30 日明细） -->
+                <section class="account-section" id="section-gm-visits" style="display:none;">
+                    <div class="gm-page-head">
+                        <a class="gm-back" href="#account/gm">← GM 面板</a>
+                        <h2>访客统计</h2>
+                    </div>
+                    <div class="click-summary" id="gmVisitsSummary">加载中...</div>
+                    <div class="gm-section" style="margin-top:0.8rem;">
+                        <h3>近 2 周访问趋势</h3>
+                        <div class="gm-chart-wrap">
+                            <svg class="gm-chart" id="gmChart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+                        </div>
+                    </div>
+                    <div class="gm-daily-box" id="gmVisitsDailyBox" style="display:none;"></div>
                 </section>
 
                 <!-- GM：链接点击量详情（全部、可搜索） -->
@@ -1309,7 +1316,7 @@
     <script src="js/auth.js?v=20261121a" defer></script>
     <script src="js/messages.js?v=20261203e" defer></script>
     <script src="js/submissions.js?v=20261203c" defer></script>
-    <script src="js/gm.js?v=20261203c" defer></script>
+    <script src="js/gm.js?v=20261203f" defer></script>
     <script src="js/account.js?v=20261203e" defer></script>
     <script src="js/item-page.js?v=20261202a" defer></script>
     <script src="js/share-poster.js?v=20261202b" defer></script>
@@ -1321,7 +1328,7 @@
     <script src="js/featured.js?v=20261121a" defer></script>
     <script src="js/testing.js?v=20261121a" defer></script>
     <script src="js/app-shell.js?v=20261121a" defer></script>
-    <script src="js/router.js?v=20261203d" defer></script>
+    <script src="js/router.js?v=20261203f" defer></script>
     <script src="js/sort.js?v=20261121a" defer></script>
     <script src="js/ui.js?v=20261203a" defer></script>
     <script src="js/main.js?v=20261130b" defer></script>

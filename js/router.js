@@ -3,7 +3,7 @@
 // ==================== 页面切换（带动画） ====================
 let currentPage = 'home';
 let isSwitching = false;
-const ACCOUNT_SECTIONS = ['profile', 'security', 'messages', 'my-submissions', 'danger', 'gm', 'gm-clicks', 'gm-click', 'gm-users', 'gm-subs', 'gm-feedback', 'gm-comments'];
+const ACCOUNT_SECTIONS = ['profile', 'security', 'messages', 'my-submissions', 'danger', 'gm', 'gm-visits', 'gm-clicks', 'gm-click', 'gm-users', 'gm-subs', 'gm-feedback', 'gm-comments'];
 
 // 根据身份填充账户中心、显示/隐藏对应入口
 function fillAccountPage() {
@@ -51,6 +51,7 @@ function showAccountSection(arg) {
     else if (section === 'messages') loadMessages();
     else if (section === 'my-submissions') loadMySubmissions();
     else if (section === 'gm') loadGmData();
+    else if (section === 'gm-visits') loadGmVisitsPage();
     else if (section === 'gm-clicks') loadGmClicksPage();
     else if (section === 'gm-click') loadGmClickItem(sub);
     else if (section === 'gm-users') loadGmUsersPage();
