@@ -197,10 +197,33 @@ async function loadGmStats() {
         document.getElementById('gmTotalUsers').textContent = data.totalUsers;
         document.getElementById('gmPendingSubs').textContent = data.pendingSubmissions ?? 0;
         document.getElementById('gmPendingFeedback').textContent = data.pendingFeedback ?? 0;
-        renderVisitChart(data.trend);
-        renderGmVisitsDailyTable(data.daily30);
+        if (document.getElementById('section-gm-visits').style.display !== 'none') {
+            renderGmVisitsDetail(data);
+        }
     } catch (e) {
         console.error('加载访客数据失败', e);
+    }
+}
+
+function renderGmVisitsDetail(data) {
+    const summary = document.getElementById('gmVisitsSummary');
+    if (summary) {
+        const sum30 = Array.isArray(data.daily30) ? data.daily30.reduce((acc, d) => acc + (Number(d.count) || 0), 0) : 0;
+        summary.textContent = `今日访客 ${data.today} 人次 · 近 30 天合计 ${sum30} 人次（按独立 IP 每日去重统计）`;
+    }
+    renderVisitChart(data.trend);
+    renderGmVisitsDailyTable(data.daily30);
+}
+
+async function loadGmVisitsPage() {
+    const summary = document.getElementById('gmVisitsSummary');
+    if (summary) summary.textContent = '加载中...';
+    try {
+        const data = await api('GET', '/gm/visits');
+        document.getElementById('gmTodayVisits').textContent = data.today;
+        renderGmVisitsDetail(data);
+    } catch (e) {
+        if (summary) summary.textContent = e.message || '加载失败';
     }
 }
 
@@ -538,24 +561,26 @@ function refreshGmComments() {
     loadGmStats();
 }
 
-// 用户行：用户名可点击进入空间
+// 用户行：用户名可点击进入空间（进主页可私信）；有头衔时直接替换掉「普通用户」标签
 function gmUserRowHtml(u) {
     const subs = Number(u.approved_subs) || 0;
     const comments = Number(u.comments) || 0;
+    const roleOrTitle = u.role === 'admin'
+        ? '<span class="gm-user-role admin">管理员</span>'
+        : (u.title ? titleBadgeHtml(u.title, u.title_color) : '<span class="gm-user-role">普通用户</span>');
+    const hasCustom = !!u.custom_title;
     return `
         <div class="gm-user-row">
-            <a class="gm-user-link" href="#user/${encodeURIComponent(u.id)}" title="查看空间">
+            <a class="gm-user-link" href="#user/${encodeURIComponent(u.id)}" title="查看空间 / 发私信">
                 ${avatarHtml(u.avatar, u.username, 'gm-user-avatar')}
                 <span class="gm-user-name">${escapeHtml(u.username)}</span>
-                ${titleBadgeHtml(u.title, u.title_color)}
             </a>
-            <span class="gm-user-role ${u.role === 'admin' ? 'admin' : ''}">${u.role === 'admin' ? '管理员' : '普通用户'}</span>
+            ${roleOrTitle}
             ${Number(u.blocked) ? '<span class="chat-blocked-tag">已拉黑</span>' : ''}
             <span class="gm-user-stat" title="审核通过的投稿 / 评论数">📤 ${subs} · 💬 ${comments}</span>
             <span class="gm-user-date">${escapeHtml(new Date(u.created_at * 1000).toLocaleDateString())}</span>
             <div class="gm-user-actions">
-                <button class="gm-btn" data-gm-title="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}" data-gm-cur-title="${escapeHtml(u.title || '')}" data-gm-cur-color="${escapeHtml(u.title_color || 'gold')}">🏅 头衔</button>
-                <button class="gm-btn" data-gm-message="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">私信</button>
+                <button class="gm-btn" data-gm-title="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}" data-gm-cur-title="${escapeHtml(u.custom_title || '')}" data-gm-cur-color="${escapeHtml(u.custom_title_color || 'gold')}">${hasCustom ? '🏅 改头衔' : '🏅 头衔'}</button>
                 <button class="gm-btn" data-gm-reset="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">重置密码</button>
                 <button class="gm-btn danger" data-gm-delete="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">删除</button>
             </div>
@@ -866,11 +891,14 @@ function updateTitleModalPreview() {
 }
 
 function openTitleModal(id, name, curTitle, curColor) {
-    titleModalTarget = { id, name };
+    titleModalTarget = { id, name, hadTitle: !!curTitle };
     titleModalColor = TITLE_COLOR_SET.has(curColor) ? curColor : 'gold';
-    document.getElementById('gmTitleModalHeading').textContent = `🏅 授予「${name}」头衔`;
+    document.getElementById('gmTitleModalHeading').textContent = curTitle
+        ? `🏅 编辑「${name}」的专属头衔`
+        : `🏅 授予「${name}」专属头衔`;
     document.getElementById('gmTitleInput').value = curTitle || '';
     document.getElementById('gmTitleRemoveBtn').style.display = curTitle ? '' : 'none';
+    document.getElementById('gmTitleSaveBtn').textContent = curTitle ? '✓ 保存修改' : '✓ 确认授予';
     document.querySelectorAll('#gmTitleColors [data-title-color]').forEach(b => {
         b.classList.toggle('active', b.dataset.titleColor === titleModalColor);
     });
@@ -883,10 +911,11 @@ async function saveGmUserTitle(clear) {
     if (!titleModalTarget) return;
     const title = clear ? '' : document.getElementById('gmTitleInput').value.trim();
     const color = titleModalColor;
+    const wasEdit = titleModalTarget.hadTitle;
     try {
         await api('PUT', `/gm/users/${encodeURIComponent(titleModalTarget.id)}/title`, { title, color });
         document.getElementById('titleModal').classList.remove('show');
-        showToast(title ? `已授予「${title}」并通知对方` : '已移除头衔');
+        showToast(title ? (wasEdit ? `已更新专属头衔「${title}」` : `已授予「${title}」并通知对方`) : '已移除专属头衔');
         titleModalTarget = null;
         if (currentPage === 'account' && location.hash.startsWith('#account/gm-users')) loadGmUsersPage();
         else loadGmUsers();
