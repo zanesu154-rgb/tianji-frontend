@@ -569,8 +569,12 @@ function gmUserRowHtml(u) {
         ? '<span class="gm-user-role admin">管理员</span>'
         : (u.title ? titleBadgeHtml(u.title, u.title_color) : '<span class="gm-user-role">普通用户</span>');
     const hasCustom = !!u.custom_title;
+    const pending = Array.isArray(u.pending_titles) ? u.pending_titles : [];
+    const pendingHtml = pending.length
+        ? `<div class="gm-user-pending-row"><span class="gm-user-pending-label">⏳ 已达标待激活：</span>${pending.map(p => titleBadgeHtml(p.title, p.color)).join('')}</div>`
+        : '';
     return `
-        <div class="gm-user-row">
+        <div class="gm-user-row${pending.length ? ' has-pending-title' : ''}">
             <a class="gm-user-link" href="#user/${encodeURIComponent(u.id)}" title="查看空间 / 发私信">
                 ${avatarHtml(u.avatar, u.username, 'gm-user-avatar')}
                 <span class="gm-user-name">${escapeHtml(u.username)}</span>
@@ -580,10 +584,12 @@ function gmUserRowHtml(u) {
             <span class="gm-user-stat" title="审核通过的投稿 / 评论数">📤 ${subs} · 💬 ${comments}</span>
             <span class="gm-user-date">${escapeHtml(new Date(u.created_at * 1000).toLocaleDateString())}</span>
             <div class="gm-user-actions">
+                ${pending.length ? `<button class="gm-btn gm-btn-activate" data-gm-activate="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}" title="立即激活已达标的 ${pending.length} 个头衔">⚡ 激活</button>` : ''}
                 <button class="gm-btn" data-gm-title="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}" data-gm-cur-title="${escapeHtml(u.custom_title || '')}" data-gm-cur-color="${escapeHtml(u.custom_title_color || 'gold')}">${hasCustom ? '🏅 改头衔' : '🏅 头衔'}</button>
                 <button class="gm-btn" data-gm-reset="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">重置密码</button>
                 <button class="gm-btn danger" data-gm-delete="${escapeHtml(u.id)}" data-gm-name="${escapeHtml(u.username)}">删除</button>
             </div>
+            ${pendingHtml}
         </div>`;
 }
 
@@ -618,10 +624,34 @@ async function loadGmUsersPage() {
         listEl.innerHTML = `<div class="account-empty">${escapeHtml(e.message || '加载失败')}</div>`;
     }
 }
+let gmUsersFilter = 'all';
 function renderGmUsersPage() {
     const q = document.getElementById('gmUsersSearch').value.trim().toLowerCase();
     const sort = document.getElementById('gmUsersSort').value;
-    let rows = gmUsersCache.filter(u => !q || u.username.toLowerCase().includes(q));
+
+    const titledCount = gmUsersCache.filter(u => u.has_title).length;
+    const pendingList = gmUsersCache.filter(u => Array.isArray(u.pending_titles) && u.pending_titles.length > 0);
+    const boards = document.getElementById('gmUsersBoards');
+    if (boards) {
+        boards.querySelectorAll('.gm-board').forEach(b => {
+            const f = b.dataset.ufilter;
+            b.classList.toggle('active', f === gmUsersFilter);
+            if (f === 'all') gmBadge(b, gmUsersCache.length);
+            else if (f === 'titled') gmBadge(b, titledCount);
+            else if (f === 'pending') gmBadge(b, pendingList.length);
+        });
+    }
+    const actAllBtn = document.getElementById('gmActivateAllBtn');
+    if (actAllBtn) {
+        actAllBtn.style.display = (gmUsersFilter === 'pending' && pendingList.length > 0) ? '' : 'none';
+        actAllBtn.textContent = `⚡ 一键全部激活（${pendingList.length} 位）`;
+    }
+
+    let rows = gmUsersCache.filter(u => {
+        if (gmUsersFilter === 'titled' && !u.has_title) return false;
+        if (gmUsersFilter === 'pending' && !(Array.isArray(u.pending_titles) && u.pending_titles.length > 0)) return false;
+        return !q || u.username.toLowerCase().includes(q);
+    });
     const by = {
         new: (a, b) => b.created_at - a.created_at,
         old: (a, b) => a.created_at - b.created_at,
@@ -630,9 +660,10 @@ function renderGmUsersPage() {
         blocked: (a, b) => (Number(b.blocked) - Number(a.blocked)) || (b.created_at - a.created_at)
     }[sort];
     rows = rows.slice().sort(by);
-    document.getElementById('gmUsersCount').textContent = q ? `${rows.length} / ${gmUsersCache.length}` : `共 ${gmUsersCache.length} 位`;
+    document.getElementById('gmUsersCount').textContent = (q || gmUsersFilter !== 'all') ? `${rows.length} / ${gmUsersCache.length}` : `共 ${gmUsersCache.length} 位`;
+    const emptyText = q ? '没有匹配的用户' : (gmUsersFilter === 'pending' ? '所有达标用户的头衔都已激活 ✨' : (gmUsersFilter === 'titled' ? '还没有用户获得头衔' : '暂无注册用户'));
     gmPaged('users', rows, document.getElementById('gmUsersList'), document.getElementById('gmUsersPager'),
-        gmUserRowHtml, q ? '没有匹配的用户' : '暂无注册用户', '位');
+        gmUserRowHtml, emptyText, '位');
 }
 
 function renderVisitChart(trend, svgId = 'gmChart', unit = '位访客') {
@@ -873,6 +904,34 @@ function setupGmEvents() {
     });
     document.getElementById('gmUsersSearch').addEventListener('input', () => { gmPages.users = 1; renderGmUsersPage(); });
     document.getElementById('gmUsersSort').addEventListener('change', () => { gmPages.users = 1; renderGmUsersPage(); });
+    const usersBoards = document.getElementById('gmUsersBoards');
+    if (usersBoards) {
+        usersBoards.addEventListener('click', (e) => {
+            const b = e.target.closest('.gm-board');
+            if (!b) return;
+            gmUsersFilter = b.dataset.ufilter;
+            gmPages.users = 1;
+            renderGmUsersPage();
+        });
+    }
+    const actAllBtn = document.getElementById('gmActivateAllBtn');
+    if (actAllBtn) {
+        actAllBtn.addEventListener('click', async () => {
+            const pendingIds = gmUsersCache.filter(u => Array.isArray(u.pending_titles) && u.pending_titles.length > 0).map(u => u.id);
+            if (!pendingIds.length) return;
+            if (!confirm(`确定一键激活全部 ${pendingIds.length} 位用户的已达标头衔吗？\n激活后会自动佩戴首个头衔，对方下次上线仍会收到恭喜弹窗。`)) return;
+            actAllBtn.disabled = true;
+            try {
+                const r = await api('POST', '/gm/users/activate-all-titles', { userIds: pendingIds });
+                showToast(`已激活 ${r.count} 位用户的头衔`);
+                loadGmUsersPage();
+            } catch (err) {
+                showToast(err.message || '激活失败');
+            } finally {
+                actAllBtn.disabled = false;
+            }
+        });
+    }
     document.getElementById('gmUsersList').addEventListener('click', onGmUserAction);
 
     document.getElementById('gmUserList').addEventListener('click', onGmUserAction);
@@ -942,6 +1001,21 @@ function setupGmTitleModalEvents() {
 
 async function onGmUserAction(e) {
     {
+        const actBtn = e.target.closest('[data-gm-activate]');
+        if (actBtn) {
+            actBtn.disabled = true;
+            try {
+                const r = await api('POST', `/gm/users/${encodeURIComponent(actBtn.dataset.gmActivate)}/activate-titles`);
+                showToast(r.title ? `已为「${actBtn.dataset.gmName}」激活头衔（当前佩戴：${r.title}）` : `已激活「${actBtn.dataset.gmName}」的头衔`);
+                if (currentPage === 'account' && location.hash.startsWith('#account/gm-users')) loadGmUsersPage();
+                else loadGmUsers();
+            } catch (err) {
+                showToast(err.message || '激活失败');
+                actBtn.disabled = false;
+            }
+            return;
+        }
+
         const titleBtn = e.target.closest('[data-gm-title]');
         if (titleBtn) {
             openTitleModal(titleBtn.dataset.gmTitle, titleBtn.dataset.gmName, titleBtn.dataset.gmCurTitle, titleBtn.dataset.gmCurColor);
