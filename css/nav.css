@@ -310,3 +310,57 @@ input[type="search"] {
     }
 }
 
+/* ==================== iOS PWA 全屏安全区适配 & 安装引导弹窗 ==================== */
+html.in-pwa .top-nav {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+html.in-pwa body {
+    padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+}
+html.in-pwa body.has-banner {
+    padding-top: calc(5rem + 2.2rem + env(safe-area-inset-top, 0px));
+}
+.footer-app.footer-ios {
+    cursor: pointer;
+    font-family: inherit;
+}
+.ios-install-card {
+    max-width: 460px;
+}
+.ios-method {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: var(--bg-module);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 0.85rem;
+}
+.ios-method h4 {
+    margin: 0 0 0.45rem;
+    font-size: 0.94rem;
+    color: var(--text-main);
+}
+.ios-steps {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.84rem;
+    line-height: 1.7;
+    color: var(--text-sub);
+}
+.ios-method-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--text-light);
+}
+.ios-dl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 0.35rem;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+
