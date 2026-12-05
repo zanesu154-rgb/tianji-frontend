@@ -203,62 +203,94 @@ function buildItemPageHtml(item) {
             }).join('')}</div>
         </div>` : '';
 
+    const primaryLink = links[0] || null;
+    const versionRows = [
+        ['资源分类', `${CATEGORY_EMOJI[cat] || ''} ${CATEGORY_LABELS[cat] || '附加包'}`],
+        item.mcVersion ? ['适用版本', escapeHtml(item.mcVersion)] : null,
+        item.packVersion ? ['包体版本', escapeHtml(item.packVersion)] : null,
+        item.translationVersion ? ['汉化版本', escapeHtml(item.translationVersion)] : null,
+        item.authorUpdated ? ['作者更新', fmtIsoDate(item.authorUpdated)] : null,
+        item.contentUpdated ? ['本站更新', fmtDate(item.contentUpdated)] : null,
+        item.createdAt ? ['收录日期', fmtDate(item.createdAt)] : null
+    ].filter(Boolean);
+
+    const sideInfoCard = `
+        <section class="ip-card ip-side-card">
+            <h2 class="ip-side-title">版本与信息</h2>
+            <dl class="ip-info-list">
+                ${versionRows.map(([k, v]) => `<div class="ip-info-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+            </dl>
+        </section>`;
+
+    const sideDownloadsCard = `
+        <section class="ip-card ip-side-card" id="ipDownloads">
+            <h2 class="ip-side-title">下载与链接</h2>
+            <div class="ip-downloads">${downloads}</div>
+        </section>`;
+
+    const sideRatingCard = isDone ? `<section class="ip-card ip-side-card ip-side-rating">${ratingSectionHtml(item)}</section>` : '';
+
     return `
-        <article class="ip-card">
-            ${gallery}
-            <div class="ip-tags">
-                ${isDone && item.testing ? '<span class="ip-tag testing">🧪 待测试</span>' : ''}
-                <span class="ip-tag">${CATEGORY_EMOJI[cat] || ''} ${CATEGORY_LABELS[cat] || '附加包'}</span>
-                ${versionChip(item.mcVersion, 'mc', '适用版本')}
-                ${!isDone ? `<span class="ip-tag muted">${STATUS_LABELS[item.status] || ''}</span>` : ''}
-            </div>
-            <h1 class="ip-title">${escapeHtml(title)}</h1>
-            ${item.translated || item.packVersion ? `<div class="ip-subtitle">${item.translated ? `<span>${escapeHtml(item.translated)}</span>` : ''}${versionChip(item.packVersion, 'pack', '包体版本')}</div>` : ''}
-            <div class="ip-byline"><span>作者：${author}</span></div>
-            <div class="ip-actions">
-                ${links.length ? '<button class="gm-btn ip-jump-btn" data-ip-jump>⬇ 前往下载</button>' : ''}
-                <button class="gm-btn" data-ip-share>🔗 分享</button>
-                ${!isAdmin && isDone ? `<button class="gm-btn" data-ip-feedback>💬 反馈问题</button>` : ''}
-                ${isAdmin ? `<button class="gm-btn" data-ip-edit>✏️ 编辑</button>` : ''}
-            </div>
-
-            ${item.translationVersion ? `<div class="ip-ver-row">${versionChip(item.translationVersion, 'trans', '汉化版本')}</div>` : ''}
-
-            ${isDone && item.testing ? `<div class="ip-testing" id="ipTesting">
-                <div class="ip-testing-head">🧪 <b>这个汉化还在测试中</b></div>
-                <p>可能有没汉化或翻译不准的地方。玩过之后欢迎告诉栈主，3 人测试通过后就会转为正式版。</p>
-                <div class="ip-testing-summary" id="ipTestSummary"></div>
-                <div class="ip-testing-actions">
-                    ${isAdmin ? '<button class="btn btn-primary" data-ip-promote>✅ 测试通过，转为已汉化</button>'
-                        : '<button class="btn btn-primary" data-ip-test>📝 提交测试反馈</button>'}
+        <header class="ip-card ip-hero-card">
+            <div class="ip-hero-left">
+                ${imgs.length ? `<button class="ip-hero-icon" data-ip-cover title="查看大图"><img src="${escapeHtml(imgs[0])}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></button>` : ''}
+                <div class="ip-hero-text">
+                    <div class="ip-tags">
+                        ${isDone && item.testing ? '<span class="ip-tag testing">🧪 待测试</span>' : ''}
+                        <span class="ip-tag">${CATEGORY_EMOJI[cat] || ''} ${CATEGORY_LABELS[cat] || '附加包'}</span>
+                        ${versionChip(item.mcVersion, 'mc', '适用版本')}
+                        ${!isDone ? `<span class="ip-tag muted">${STATUS_LABELS[item.status] || ''}</span>` : ''}
+                    </div>
+                    <h1 class="ip-title">${escapeHtml(item.translated || title)}</h1>
+                    ${item.translated ? `<div class="ip-subtitle"><span>${escapeHtml(title)}</span>${versionChip(item.packVersion, 'pack', '包体版本')}</div>` : (item.packVersion ? `<div class="ip-subtitle">${versionChip(item.packVersion, 'pack', '包体版本')}</div>` : '')}
+                    <div class="ip-byline"><span>作者：${author}</span>${item.translationVersion ? versionChip(item.translationVersion, 'trans', '汉化版本') : ''}</div>
                 </div>
-            </div>` : ''}
-
-            <section class="ip-section">
-                <h2>简介</h2>
-                ${item.description ? `<div class="ip-desc">${linkifyText(item.description, { embedVideo: true })}</div>` : '<div class="ip-empty">暂无简介</div>'}
-            </section>
-
-            ${item.detailDesc ? `<section class="ip-section">
-                <h2>描述</h2>
-                <div class="ip-desc md-body">${renderMarkdown(item.detailDesc)}</div>
-            </section>` : ''}
-
-            <section class="ip-section" id="ipDownloads">
-                <h2>下载</h2>
-                <div class="ip-downloads">${downloads}</div>
-            </section>
-
-            ${isDone ? ratingSectionHtml(item) : ''}
-
-            <div class="ip-meta">
-                ${item.authorUpdated ? `<span>作者更新于 ${fmtIsoDate(item.authorUpdated)}</span>` : ''}
-                ${item.contentUpdated ? `<span>本站更新于 ${fmtDate(item.contentUpdated)}</span>` : ''}
-                ${item.createdAt ? `<span>收录于 ${fmtDate(item.createdAt)}</span>` : ''}
             </div>
-        </article>
-        ${relatedHtml}
-        ${isDone || isAdmin ? commentsSectionHtml() : ''}`;
+            <div class="ip-hero-right">
+                ${primaryLink ? `<button class="btn btn-primary ip-hero-dl" data-ip-open="${primaryLink[0]}">${primaryLink[1]}</button>` : ''}
+                <div class="ip-actions">
+                    ${links.length > 1 ? '<button class="gm-btn ip-jump-btn" data-ip-jump>⬇ 全部链接</button>' : ''}
+                    <button class="gm-btn" data-ip-share>🔗 分享</button>
+                    ${!isAdmin && isDone ? `<button class="gm-btn" data-ip-feedback>💬 反馈</button>` : ''}
+                    ${isAdmin ? `<button class="gm-btn" data-ip-edit>✏️ 编辑</button>` : ''}
+                </div>
+                ${item.contentUpdated ? `<div class="ip-hero-date">本站更新于 ${fmtDate(item.contentUpdated)}</div>` : ''}
+            </div>
+        </header>
+
+        <div class="ip-layout">
+            <div class="ip-main">
+                <article class="ip-card ip-main-card">
+                    ${gallery}
+                    ${isDone && item.testing ? `<div class="ip-testing" id="ipTesting">
+                        <div class="ip-testing-head">🧪 <b>这个汉化还在测试中</b></div>
+                        <p>可能有没汉化或翻译不准的地方。玩过之后欢迎告诉栈主，3 人测试通过后就会转为正式版。</p>
+                        <div class="ip-testing-summary" id="ipTestSummary"></div>
+                        <div class="ip-testing-actions">
+                            ${isAdmin ? '<button class="btn btn-primary" data-ip-promote>✅ 测试通过，转为已汉化</button>'
+                                : '<button class="btn btn-primary" data-ip-test>📝 提交测试反馈</button>'}
+                        </div>
+                    </div>` : ''}
+
+                    <section class="ip-section" style="margin-top:${gallery || (isDone && item.testing) ? '1.3rem' : '0'};">
+                        <h2>简介</h2>
+                        ${item.description ? `<div class="ip-desc">${linkifyText(item.description, { embedVideo: true })}</div>` : '<div class="ip-empty">暂无简介</div>'}
+                    </section>
+
+                    ${item.detailDesc ? `<section class="ip-section">
+                        <h2>描述</h2>
+                        <div class="ip-desc md-body">${renderMarkdown(item.detailDesc)}</div>
+                    </section>` : ''}
+                </article>
+                ${isDone || isAdmin ? commentsSectionHtml() : ''}
+            </div>
+            <aside class="ip-side">
+                ${sideInfoCard}
+                ${sideDownloadsCard}
+                ${sideRatingCard}
+            </aside>
+        </div>
+        ${relatedHtml}`;
 }
 
 async function renderItemPage(id) {
