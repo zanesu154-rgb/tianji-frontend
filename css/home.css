@@ -1291,6 +1291,12 @@ html.in-app .footer-app { display: none; }
 }
 
 @media (min-width: 900px) {
+    /* 电脑端右侧边栏已有快捷搜索与资源分类，隐藏顶栏 🔍 图标与资源区右上角「全部 ▼」避免重复 */
+    #searchToggleBtn,
+    #archiveBtn {
+        display: none !important;
+    }
+
     .home-content-layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 290px;
