@@ -238,18 +238,18 @@ function buildItemPageHtml(item) {
                     <div class="ip-tags">
                         ${isDone && item.testing ? '<span class="ip-tag testing">🧪 待测试</span>' : ''}
                         <span class="ip-tag">${CATEGORY_EMOJI[cat] || ''} ${CATEGORY_LABELS[cat] || '附加包'}</span>
-                        ${versionChip(item.mcVersion, 'mc', '适用版本')}
+                        ${item.mcVersion ? `<span class="ip-mobile-only">${versionChip(item.mcVersion, 'mc', '适用版本')}</span>` : ''}
                         ${!isDone ? `<span class="ip-tag muted">${STATUS_LABELS[item.status] || ''}</span>` : ''}
                     </div>
                     <h1 class="ip-title">${escapeHtml(item.translated || title)}</h1>
-                    ${item.translated ? `<div class="ip-subtitle"><span>${escapeHtml(title)}</span>${versionChip(item.packVersion, 'pack', '包体版本')}</div>` : (item.packVersion ? `<div class="ip-subtitle">${versionChip(item.packVersion, 'pack', '包体版本')}</div>` : '')}
-                    <div class="ip-byline"><span>作者：${author}</span>${item.translationVersion ? versionChip(item.translationVersion, 'trans', '汉化版本') : ''}</div>
+                    ${item.translated ? `<div class="ip-subtitle"><span>${escapeHtml(title)}</span>${item.packVersion ? `<span class="ip-mobile-only">${versionChip(item.packVersion, 'pack', '包体版本')}</span>` : ''}</div>` : (item.packVersion ? `<div class="ip-subtitle ip-mobile-only">${versionChip(item.packVersion, 'pack', '包体版本')}</div>` : '')}
+                    <div class="ip-byline"><span>作者：${author}</span>${item.translationVersion ? `<span class="ip-mobile-only">${versionChip(item.translationVersion, 'trans', '汉化版本')}</span>` : ''}</div>
                 </div>
             </div>
             <div class="ip-hero-right">
                 ${primaryLink ? `<button class="btn btn-primary ip-hero-dl" data-ip-open="${primaryLink[0]}">${primaryLink[1]}</button>` : ''}
                 <div class="ip-actions">
-                    ${links.length > 1 ? '<button class="gm-btn ip-jump-btn" data-ip-jump>⬇ 全部链接</button>' : ''}
+                    ${links.length > 1 ? '<button class="gm-btn ip-jump-btn ip-mobile-only" data-ip-jump>⬇ 全部链接</button>' : ''}
                     <button class="gm-btn" data-ip-share>🔗 分享</button>
                     ${!isAdmin && isDone ? `<button class="gm-btn" data-ip-feedback>💬 反馈</button>` : ''}
                     ${isAdmin ? `<button class="gm-btn" data-ip-edit>✏️ 编辑</button>` : ''}

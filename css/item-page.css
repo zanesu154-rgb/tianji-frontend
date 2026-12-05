@@ -900,7 +900,12 @@
     flex-direction: column;
     gap: 1rem;
     position: sticky;
-    top: 76px;
+    top: 116px;
+}
+@media (min-width: 900px) {
+    .ip-mobile-only {
+        display: none !important;
+    }
 }
 .ip-side-card {
     padding: 1.2rem 1.3rem;
