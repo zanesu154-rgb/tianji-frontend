@@ -62,7 +62,22 @@ async function checkAppUpdate() {
 }
 
 function setupAppShell() {
-    document.documentElement.classList.toggle('in-app', IS_APP);
+    const isStandalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        || window.navigator.standalone === true;
+    document.documentElement.classList.toggle('in-app', IS_APP || isStandalone);
+    document.documentElement.classList.toggle('in-pwa', isStandalone && !IS_APP);
+
+    const iosBtn = document.getElementById('iosInstallBtn');
+    const iosModal = document.getElementById('iosInstallModal');
+    const iosClose = document.getElementById('iosInstallCloseBtn');
+    if (iosBtn && iosModal) {
+        iosBtn.addEventListener('click', () => iosModal.classList.add('show'));
+        if (iosClose) iosClose.addEventListener('click', () => iosModal.classList.remove('show'));
+        iosModal.addEventListener('click', (e) => {
+            if (e.target === iosModal) iosModal.classList.remove('show');
+        });
+    }
+
     if (!IS_APP) return;
 
     // target="_blank" 的链接（B站主页、汉化工具等）在外部风险提醒之后交给系统浏览器

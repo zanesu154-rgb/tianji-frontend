@@ -127,7 +127,7 @@ async function fetchItems() {
 // ---------- 构建 ----------
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-for (const name of ['index.html', 'css', 'js', 'img']) {
+for (const name of ['index.html', 'css', 'js', 'img', 'manifest.webmanifest', 'tianji-ios.mobileconfig']) {
     cpSync(join(ROOT, name), join(OUT, name), { recursive: true });
 }
 writeFileSync(join(OUT, '.nojekyll'), '');   // 不让 GitHub Pages 用 Jekyll 处理

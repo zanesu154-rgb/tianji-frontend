@@ -3,10 +3,19 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <title>天际译栈 - 我的世界基岩版附加包汉化分享</title>
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌌</text></svg>">
+    <!-- PWA / iOS 主屏幕全屏 App 模式 -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="天际译栈">
+    <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
     <!-- SEO -->
     <meta name="description" content="天际译栈是栈主整理的 Minecraft 基岩版附加包汉化列表，包含光影、材质包、地图、附加包等资源。">
     <meta name="keywords" content="我的世界,基岩版,附加包,汉化,光影,材质包,地图,Minecraft">
@@ -63,7 +72,7 @@
     <link rel="stylesheet" href="css/base.css?v=20261121a">
     <link rel="stylesheet" href="css/splash.css?v=20261121a">
     <link rel="stylesheet" href="css/home.css?v=20261204g">
-    <link rel="stylesheet" href="css/nav.css?v=20261204e">
+    <link rel="stylesheet" href="css/nav.css?v=20261205e">
     <link rel="stylesheet" href="css/account.css?v=20261121a">
     <link rel="stylesheet" href="css/item-page.css?v=20261205b">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
@@ -414,6 +423,7 @@
             <div class="footer-links">
             <a class="footer-app" id="appDownloadBtn" href="https://github.com/zanesu154-rgb/tianji-frontend/releases/latest"
                 target="_blank" rel="noopener noreferrer" data-no-warn="1">📱 下载安卓 App</a>
+            <button type="button" class="footer-app footer-ios" id="iosInstallBtn">🍎 安装 iOS 版</button>
             <a class="footer-bili" href="https://space.bilibili.com/3546733697043003" target="_blank"
                 rel="noopener noreferrer">
                 <svg class="bili-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1404,6 +1414,30 @@
         </div>
     </div>
 
+    <!-- ==================== iOS 安装引导弹窗（PWA + 描述文件） ==================== -->
+    <div class="modal-overlay" id="iosInstallModal">
+        <div class="modal-card ios-install-card">
+            <h3>🍎 安装天际译栈（iOS 版）</h3>
+            <div class="ios-method">
+                <h4>方式一：添加到主屏幕（推荐 · 永久有效）</h4>
+                <ol class="ios-steps">
+                    <li>使用 <b>Safari 浏览器</b> 打开本站（微信 / QQ 内请先点右上角「在浏览器中打开」）。</li>
+                    <li>点击底部工具栏中间的 <b>分享图标（方框带向上箭头）</b>。</li>
+                    <li>向下滑动找到并点击 <b>「添加到主屏幕」</b> → 右上角点 <b>「添加」</b>。</li>
+                </ol>
+                <p class="ios-method-note">✨ 添加后桌面会出现独立图标，点开即为全屏无地址栏 App 模式，永不掉签、自动同步最新版。</p>
+            </div>
+            <div class="ios-method">
+                <h4>方式二：下载 iOS 描述文件（一键生成桌面 App）</h4>
+                <a class="btn btn-primary ios-dl-btn" href="tianji-ios.mobileconfig" data-no-warn="1">📥 下载 iOS 描述文件 (.mobileconfig)</a>
+                <p class="ios-method-note">在 Safari 中点击下载并选择「允许」，随后打开系统 <b>设置 → 已下载描述文件 → 安装</b>。提示「未验证」为个人免签名正常现象，随时可像普通 App 一样长按删除。</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" id="iosInstallCloseBtn">我知道了</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/config.js?v=20261204f" defer></script>
     <script src="js/utils.js?v=20261203e" defer></script>
     <script src="js/data.js?v=20261121a" defer></script>
@@ -1424,7 +1458,7 @@
     <script src="js/user-space.js?v=20261203c" defer></script>
     <script src="js/featured.js?v=20261204f" defer></script>
     <script src="js/testing.js?v=20261121a" defer></script>
-    <script src="js/app-shell.js?v=20261121a" defer></script>
+    <script src="js/app-shell.js?v=20261205e" defer></script>
     <script src="js/router.js?v=20261204e" defer></script>
     <script src="js/sort.js?v=20261121a" defer></script>
     <script src="js/ui.js?v=20261203a" defer></script>

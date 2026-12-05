@@ -107,10 +107,16 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ env.APK }}
+          files: |
+            ${{ env.APK }}
+            tianji-ios.mobileconfig
           name: 天际译栈 App ${{ github.ref_name }}
           body: |
-            📱 天际译栈安卓 App ${{ github.ref_name }}
+            📱 天际译栈 App ${{ github.ref_name }}
 
-            下载下面的 `tianji-${{ github.ref_name }}.apk` 安装即可（第一次安装需要允许「安装未知来源应用」）。
-            App 打开的是线上网站，网站内容更新不需要重新下载 App。
+            - **安卓用户**：下载下面的 `tianji-${{ github.ref_name }}.apk` 安装即可（首次安装需允许「安装未知来源应用」）。
+            - **苹果 iOS 用户**：
+              1. 推荐用 Safari 打开网站 → 点底部「分享」→「添加到主屏幕」，即可全屏无地址栏使用；
+              2. 或下载下面的 `tianji-ios.mobileconfig` 描述文件 → 打开系统「设置 → 已下载描述文件 → 安装」（提示“未验证”为个人免签名正常现象）。
+
+            App 打开的是线上网站，网站内容更新不需要重新下载。
