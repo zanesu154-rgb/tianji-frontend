@@ -15,11 +15,24 @@ function filterItems(list) {
     });
 }
 
+function extractMcMajorMinor(ver) {
+    const s = String(ver || '').trim();
+    if (!s) return '';
+    const m = s.match(/\b(1\.\d{1,2})\b/);
+    if (m) return m[1];
+    if (/全版本|通用/.test(s)) return '通用';
+    return '';
+}
+
 function filterDoneItems(list) {
     let result = list;
     // 先按分类筛选
     if (currentCategory && currentCategory !== 'all') {
         result = result.filter(item => (item.category || 'addon') === currentCategory);
+    }
+    // 按 MC 适用版本筛选
+    if (currentMcVersion && currentMcVersion !== 'all') {
+        result = result.filter(item => extractMcMajorMinor(item.mcVersion) === currentMcVersion);
     }
     // 再按搜索关键词筛选（与待汉化共用同一套搜索规则）
     return filterItems(result);
@@ -34,7 +47,7 @@ function render() {
     const allDone = items.filter(i => i.status === STATUS.DONE);
 
     const filteredPending = filterItems(sortedPending);             // 待汉化：只搜索
-    // 已汉化：搜索 + 分类 + 排序；「🧪 测试」标签只看待测试的
+    // 已汉化：搜索 + 分类 + 版本 + 排序；「🧪 测试」标签只看待测试的
     const filteredDone = sortDoneItems(filterDoneItems(currentSort === 'testing' ? allDone.filter(i => i.testing) : allDone));
     const testingTotal = allDone.filter(i => i.testing).length;
     document.getElementById('testingCount').textContent = testingTotal || '';
@@ -46,7 +59,7 @@ function render() {
     document.getElementById('pendingModule').style.display = isAdmin ? '' : 'none';
 
     // 展示区分页：筛选条件变化时回到第 1 页
-    const viewKey = [searchQuery, currentCategory, currentSort, doneView].join('|');
+    const viewKey = [searchQuery, currentCategory, currentMcVersion, currentSort, doneView].join('|');
     if (viewKey !== lastDoneViewKey) {
         donePage = 1;
         lastDoneViewKey = viewKey;
@@ -59,6 +72,7 @@ function render() {
     renderList('doneList', visibleDone, true);
     updatePager(pageCount, filteredDone.length);
     renderFeatured(allDone);
+    if (typeof renderHomeSidebar === 'function') renderHomeSidebar(allDone);
     updateProgressChips(doing.length, todo.length);
     updateViewSwitch();
 
