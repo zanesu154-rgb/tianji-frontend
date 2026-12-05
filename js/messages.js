@@ -4,7 +4,7 @@
 function setUnread(n) {
     unreadCount = Math.max(0, Number(n) || 0);
     const text = unreadCount > 99 ? '99+' : String(unreadCount);
-    ['menuUnreadBadge', 'msgNavBadge'].forEach(id => {
+    ['menuUnreadBadge', 'msgNavBadge', 'topNavUnreadBadge'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.textContent = text;

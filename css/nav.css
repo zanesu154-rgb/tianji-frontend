@@ -246,3 +246,67 @@ input[type="search"] {
     -webkit-appearance: none;
     appearance: none;
 }
+
+/* ==================== 电脑端顶栏常用功能导航（>= 900px；手机端隐藏） ==================== */
+.top-nav-links {
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .top-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.28rem;
+        margin: 0 auto 0 1.25rem;
+        min-width: 0;
+        flex-wrap: nowrap;
+    }
+    .top-nav-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.42rem 0.78rem;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text-sub);
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .top-nav-link:hover {
+        background: var(--bg-hover);
+        color: var(--text-main);
+    }
+    .top-nav-link.active {
+        background: var(--accent-light);
+        border-color: var(--accent-border);
+        color: var(--accent-text);
+        font-weight: 600;
+    }
+    .top-nav-badge {
+        display: none;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 16px;
+        text-align: center;
+    }
+    .top-nav-badge.show {
+        display: inline-block;
+    }
+    /* 电脑端顶栏已有「🏠 首页」，右侧不再重复显示小房子图标 */
+    #homeBtn {
+        display: none !important;
+    }
+}
+

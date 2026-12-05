@@ -40,9 +40,11 @@ function showAccountSection(arg) {
     if (!sectionAllowed(section)) { section = 'profile'; sub = ''; }
     if (section === 'gm-click' && !sub) section = 'gm-clicks';
     const navSection = section.startsWith('gm-') ? 'gm' : section;
+    window.currentAccountSection = navSection;
     document.querySelectorAll('.account-nav-item').forEach(b => {
         b.classList.toggle('active', b.dataset.section === navSection);
     });
+    if (currentPage === 'account') setTopNavForPage('account');
     document.querySelectorAll('.account-section').forEach(sec => {
         sec.style.display = sec.id === 'section-' + section ? 'block' : 'none';
     });
@@ -70,6 +72,16 @@ function setTopNavForPage(page) {
     // 登录后头像菜单在所有页面都显示；未登录时只在主页显示 ☰
     document.querySelector('.menu-wrap').style.display = (onHome || isLoggedIn()) ? '' : 'none';
     document.getElementById('homeBtn').style.display = onHome ? 'none' : '';
+    // 电脑端顶栏导航高亮当前页面
+    const links = document.querySelectorAll('#topNavLinks .top-nav-link');
+    if (links.length) {
+        const sec = typeof currentAccountSection !== 'undefined' ? currentAccountSection : '';
+        const activeAction = page === 'home' ? 'home'
+            : page === 'addons' ? 'addons'
+            : page === 'account' ? (sec === 'messages' ? 'messages' : sec.startsWith('gm') ? 'gm' : '')
+            : '';
+        links.forEach(btn => btn.classList.toggle('active', btn.dataset.navAction === activeAction));
+    }
 }
 
 const PAGE_IDS = { home: 'pageHome', account: 'pageAccount', item: 'pageItem', addons: 'pageAddons', user: 'pageUser' };

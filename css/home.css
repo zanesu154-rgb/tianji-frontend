@@ -1145,7 +1145,10 @@ html.in-app .footer-app { display: none; }
     #pageHome .app,
     .top-nav .top-nav-inner,
     .announce-banner .announce-banner-inner {
-        max-width: 1140px;
+        max-width: 1440px;
+    }
+    #pageAccount {
+        max-width: 1280px;
     }
 
     /* 电脑端 Hero 展示时，赞助与栈主附加包按钮已整合进左侧操作区，隐藏旧 top-bar 避免重复 */
@@ -1155,7 +1158,7 @@ html.in-app .footer-app { display: none; }
 
     .home-hero {
         margin: 0 0 1.35rem;
-        padding: 1.55rem 1.7rem 1.25rem;
+        padding: 1.55rem 1.9rem 1.25rem;
         border-radius: 24px;
         background: linear-gradient(135deg, var(--bg-module) 0%, var(--bg-header) 100%);
         border: 1px solid var(--border-soft);
@@ -1171,8 +1174,8 @@ html.in-app .footer-app { display: none; }
 
     .home-hero-grid {
         display: grid;
-        grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
-        gap: 1.6rem;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 2rem;
         align-items: center;
     }
     .home-hero.no-featured .home-hero-grid {

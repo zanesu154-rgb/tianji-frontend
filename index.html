@@ -62,10 +62,10 @@
     </script>
     <link rel="stylesheet" href="css/base.css?v=20261121a">
     <link rel="stylesheet" href="css/splash.css?v=20261121a">
-    <link rel="stylesheet" href="css/home.css?v=20261204d">
-    <link rel="stylesheet" href="css/nav.css?v=20261121a">
+    <link rel="stylesheet" href="css/home.css?v=20261204e">
+    <link rel="stylesheet" href="css/nav.css?v=20261204e">
     <link rel="stylesheet" href="css/account.css?v=20261121a">
-    <link rel="stylesheet" href="css/item-page.css?v=20261204c">
+    <link rel="stylesheet" href="css/item-page.css?v=20261204e">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
     <link rel="stylesheet" href="css/gm.css?v=20261204a">
     <link rel="stylesheet" href="css/features.css?v=20261203g">
@@ -111,6 +111,17 @@
                 <span class="top-nav-logo">🌌</span>
                 <h1 class="top-nav-title">天际译栈</h1>
             </div>
+            <!-- 电脑端顶栏常用功能导航（>= 900px 显示，手机端隐藏） -->
+            <nav class="top-nav-links" id="topNavLinks" aria-label="主导航">
+                <button type="button" class="top-nav-link" data-nav-action="home">🏠 首页</button>
+                <button type="button" class="top-nav-link" data-nav-action="addons">🧩 栈主的附加包</button>
+                <button type="button" class="top-nav-link" data-nav-action="tool">🧰 妙妙工具</button>
+                <button type="button" class="top-nav-link" data-nav-action="submit" data-menu-user style="display:none;">📤 投稿</button>
+                <button type="button" class="top-nav-link" data-nav-action="request" data-menu-user style="display:none;">🙋 求汉化</button>
+                <button type="button" class="top-nav-link" data-nav-action="gm" data-menu-admin style="display:none;">⚙️ GM 面板</button>
+                <button type="button" class="top-nav-link" data-nav-action="messages" data-menu-logged style="display:none;">📬 消息<span class="top-nav-badge" id="topNavUnreadBadge"></span></button>
+                <button type="button" class="top-nav-link" data-nav-action="sponsor">☕ 赞助</button>
+            </nav>
             <div class="top-nav-right">
 
                 <button class="nav-icon-btn" id="searchToggleBtn" title="搜索">🔍</button>
@@ -212,9 +223,9 @@
             <section class="home-hero" id="homeHero" aria-label="站点概览与精选推荐">
                 <div class="home-hero-grid">
                     <div class="home-hero-intro">
-                        <span class="home-hero-eyebrow">🌌 我的世界基岩版汉化分享站</span>
+                        <span class="home-hero-eyebrow">🌌 我的世界基岩版资源分享站</span>
                         <h2 class="home-hero-title">天际译栈</h2>
-                        <p class="home-hero-desc">精选 Minecraft 基岩版附加包、材质包、光影与地图汉化作品，免费分享给每一位冒险者。</p>
+                        <p class="home-hero-desc">精选 Minecraft 基岩版附加包、材质包、光影与地图资源，免费分享给每一位冒险者。</p>
                         <div class="home-hero-actions">
                             <button type="button" class="btn btn-primary home-hero-cta" id="heroBrowseBtn">📚 浏览资源库</button>
                             <button type="button" class="myaddons-btn home-hero-subbtn" id="heroMyAddonsBtn">🧩 栈主的附加包</button>
@@ -227,9 +238,9 @@
                     </div>
                 </div>
                 <div class="home-hero-stats" aria-label="站点实时统计">
-                    <button type="button" class="hero-stat hero-stat-btn" id="heroStatDoneBtn" title="查看全部已汉化资源">
+                    <button type="button" class="hero-stat hero-stat-btn" id="heroStatDoneBtn" title="查看全部已上架资源">
                         <span class="hero-stat-num" id="heroStatDone">-</span>
-                        <span class="hero-stat-label">📚 已汉化资源</span>
+                        <span class="hero-stat-label">📚 已上架资源</span>
                     </button>
                     <div class="hero-stat">
                         <span class="hero-stat-num" id="heroStatDoing">-</span>
@@ -1337,7 +1348,7 @@
     <script src="js/list.js?v=20261121a" defer></script>
     <script src="js/edit.js?v=20261128e" defer></script>
     <script src="js/auth.js?v=20261121a" defer></script>
-    <script src="js/messages.js?v=20261203e" defer></script>
+    <script src="js/messages.js?v=20261204e" defer></script>
     <script src="js/submissions.js?v=20261203c" defer></script>
     <script src="js/gm.js?v=20261204a" defer></script>
     <script src="js/account.js?v=20261203e" defer></script>
@@ -1348,10 +1359,10 @@
     <script src="js/comments.js?v=20261203c" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>
     <script src="js/user-space.js?v=20261203c" defer></script>
-    <script src="js/featured.js?v=20261204d" defer></script>
+    <script src="js/featured.js?v=20261204e" defer></script>
     <script src="js/testing.js?v=20261121a" defer></script>
     <script src="js/app-shell.js?v=20261121a" defer></script>
-    <script src="js/router.js?v=20261203f" defer></script>
+    <script src="js/router.js?v=20261204e" defer></script>
     <script src="js/sort.js?v=20261121a" defer></script>
     <script src="js/ui.js?v=20261203a" defer></script>
     <script src="js/main.js?v=20261130b" defer></script>

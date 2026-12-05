@@ -243,5 +243,32 @@ function setupFeaturedEvents() {
         scrollToDone();
     });
 
+    const topNavLinks = document.getElementById('topNavLinks');
+    if (topNavLinks) {
+        topNavLinks.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-nav-action]');
+            if (!btn) return;
+            const act = btn.dataset.navAction;
+            if (act === 'home') {
+                if (currentPage !== 'home') showPage('home');
+                else window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (act === 'addons') {
+                location.hash = '#addons';
+            } else if (act === 'tool') {
+                document.getElementById('menuToolBtn')?.click();
+            } else if (act === 'submit') {
+                document.getElementById('menuSubmitBtn')?.click();
+            } else if (act === 'request') {
+                document.getElementById('menuRequestBtn')?.click();
+            } else if (act === 'gm') {
+                showPage('account', 'gm');
+            } else if (act === 'messages') {
+                showPage('account', 'messages');
+            } else if (act === 'sponsor') {
+                document.getElementById('sponsorBtn')?.click();
+            }
+        });
+    }
+
     refreshProgress();
 }
