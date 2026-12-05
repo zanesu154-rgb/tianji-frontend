@@ -217,7 +217,7 @@ function buildItemPageHtml(item) {
     ].filter(Boolean);
 
     const sideInfoCard = `
-        <section class="ip-card ip-side-card">
+        <section class="ip-card ip-side-card ip-desktop-only">
             <h2 class="ip-side-title">版本与信息</h2>
             <dl class="ip-info-list">
                 ${versionRows.map(([k, v]) => `<div class="ip-info-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
