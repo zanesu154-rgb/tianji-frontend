@@ -901,6 +901,7 @@
     gap: 1rem;
     position: sticky;
     top: 116px;
+    min-width: 0;
 }
 @media (min-width: 900px) {
     .ip-mobile-only {
@@ -969,6 +970,10 @@
 
 /* 手机与窄屏（< 900px）：自动回退单栏，不改变手机端体验 */
 @media (max-width: 899px) {
+    .ip-card {
+        min-width: 0;
+        max-width: 100%;
+    }
     .ip-hero-card {
         flex-direction: column;
         align-items: stretch;
@@ -992,7 +997,7 @@
         text-align: left;
     }
     .ip-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .ip-side {
         position: static;
