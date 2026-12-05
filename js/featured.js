@@ -270,5 +270,162 @@ function setupFeaturedEvents() {
         });
     }
 
+    setupHomeSidebarEvents();
     refreshProgress();
+}
+
+// ==================== 电脑端首页右侧边栏（搜索 / 分类 / MC 版本 / 快捷工具） ====================
+function syncCategoryUI(cat) {
+    currentCategory = cat || 'all';
+    const labelMap = { all: '全部', addon: '附加包', texture: '材质包', shader: '光影', map: '地图' };
+    const lbl = document.getElementById('archiveBtnLabel');
+    if (lbl) lbl.textContent = labelMap[currentCategory] || '全部';
+    document.querySelectorAll('#archiveMenu .archive-menu-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.category === currentCategory);
+    });
+}
+
+function renderHomeSidebar(allDone) {
+    const sidebar = document.getElementById('homeSidebar');
+    if (!sidebar) return;
+
+    // 1. 同步搜索框与重置按钮
+    const sideInput = document.getElementById('sideSearchInput');
+    const sideClear = document.getElementById('sideSearchClear');
+    if (sideInput && sideInput.value !== searchQuery) sideInput.value = searchQuery;
+    if (sideClear) sideClear.style.display = searchQuery ? '' : 'none';
+    const resetBtn = document.getElementById('sideResetFiltersBtn');
+    const hasFilter = !!(searchQuery || currentCategory !== 'all' || currentMcVersion !== 'all');
+    if (resetBtn) resetBtn.style.display = hasFilter ? '' : 'none';
+
+    // 2. 分类筛选（带数量）
+    const catBox = document.getElementById('sideCatList');
+    if (catBox) {
+        const counts = { all: allDone.length, addon: 0, texture: 0, shader: 0, map: 0 };
+        allDone.forEach(it => {
+            const c = it.category || 'addon';
+            if (counts[c] !== undefined) counts[c]++;
+        });
+        const cats = [
+            ['all', '🌐', '全部'],
+            ['addon', '🧩', '附加包'],
+            ['texture', '🎨', '材质包'],
+            ['shader', '✨', '光影'],
+            ['map', '🗺️', '地图']
+        ];
+        catBox.innerHTML = cats.map(([key, emoji, name]) =>
+            `<button type="button" class="side-chip${currentCategory === key ? ' active' : ''}" data-side-cat="${key}">${emoji} ${name}<span class="side-chip-cnt">${counts[key]}</span></button>`
+        ).join('');
+    }
+
+    // 3. MC 适用版本筛选（按大版本 1.xx 降序）
+    const verBox = document.getElementById('sideVersionList');
+    if (verBox) {
+        const verCounts = new Map();
+        allDone.forEach(it => {
+            const v = typeof extractMcMajorMinor === 'function' ? extractMcMajorMinor(it.mcVersion) : '';
+            if (!v) return;
+            verCounts.set(v, (verCounts.get(v) || 0) + 1);
+        });
+        const sortedVers = Array.from(verCounts.keys()).sort((a, b) => {
+            if (a === '通用') return 1;
+            if (b === '通用') return -1;
+            const pa = a.split('.').map(Number);
+            const pb = b.split('.').map(Number);
+            return (pb[0] - pa[0]) || ((pb[1] || 0) - (pa[1] || 0));
+        });
+        if (currentMcVersion !== 'all' && !verCounts.has(currentMcVersion)) {
+            currentMcVersion = 'all';
+        }
+        const chips = [
+            `<button type="button" class="side-chip${currentMcVersion === 'all' ? ' active' : ''}" data-side-ver="all">全部<span class="side-chip-cnt">${allDone.length}</span></button>`,
+            ...sortedVers.map(v =>
+                `<button type="button" class="side-chip${currentMcVersion === v ? ' active' : ''}" data-side-ver="${escapeHtml(v)}">${escapeHtml(v)}<span class="side-chip-cnt">${verCounts.get(v)}</span></button>`
+            )
+        ];
+        verBox.innerHTML = chips.join('');
+    }
+
+    // 4. 管理员隐藏「投稿资源 / 求汉化」入口
+    sidebar.querySelectorAll('[data-side-non-admin]').forEach(el => {
+        el.style.display = isAdmin ? 'none' : '';
+    });
+}
+
+function setupHomeSidebarEvents() {
+    const sidebar = document.getElementById('homeSidebar');
+    if (!sidebar) return;
+
+    const sideInput = document.getElementById('sideSearchInput');
+    const sideClear = document.getElementById('sideSearchClear');
+    if (sideInput) {
+        sideInput.addEventListener('input', () => {
+            searchQuery = sideInput.value.trim();
+            const topInput = document.getElementById('searchInput');
+            const topClear = document.getElementById('searchClear');
+            if (topInput) topInput.value = searchQuery;
+            if (topClear) topClear.style.display = searchQuery ? 'block' : 'none';
+            if (sideClear) sideClear.style.display = searchQuery ? '' : 'none';
+            render();
+        });
+    }
+    if (sideClear) {
+        sideClear.addEventListener('click', () => {
+            searchQuery = '';
+            if (sideInput) sideInput.value = '';
+            const topInput = document.getElementById('searchInput');
+            const topClear = document.getElementById('searchClear');
+            if (topInput) topInput.value = '';
+            if (topClear) topClear.style.display = 'none';
+            sideClear.style.display = 'none';
+            render();
+        });
+    }
+
+    const resetBtn = document.getElementById('sideResetFiltersBtn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            searchQuery = '';
+            currentMcVersion = 'all';
+            syncCategoryUI('all');
+            if (sideInput) sideInput.value = '';
+            if (sideClear) sideClear.style.display = 'none';
+            const topInput = document.getElementById('searchInput');
+            const topClear = document.getElementById('searchClear');
+            if (topInput) topInput.value = '';
+            if (topClear) topClear.style.display = 'none';
+            render();
+        });
+    }
+
+    sidebar.addEventListener('click', (e) => {
+        const catBtn = e.target.closest('[data-side-cat]');
+        if (catBtn) {
+            syncCategoryUI(catBtn.dataset.sideCat);
+            render();
+            return;
+        }
+        const verBtn = e.target.closest('[data-side-ver]');
+        if (verBtn) {
+            currentMcVersion = verBtn.dataset.sideVer;
+            render();
+            return;
+        }
+        const actBtn = e.target.closest('[data-side-action]');
+        if (!actBtn) return;
+        const act = actBtn.dataset.sideAction;
+        if (act === 'tool') {
+            document.getElementById('menuToolBtn')?.click();
+        } else if (act === 'submit') {
+            if (!isLoggedIn()) { openLoginModal(); return; }
+            document.getElementById('menuSubmitBtn')?.click();
+        } else if (act === 'request') {
+            if (!isLoggedIn()) { openLoginModal(); return; }
+            document.getElementById('menuRequestBtn')?.click();
+        } else if (act === 'addons') {
+            location.hash = '#addons';
+        } else if (act === 'sponsor') {
+            document.getElementById('sponsorBtn')?.click();
+        }
+    });
 }

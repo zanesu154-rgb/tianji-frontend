@@ -62,7 +62,7 @@
     </script>
     <link rel="stylesheet" href="css/base.css?v=20261121a">
     <link rel="stylesheet" href="css/splash.css?v=20261121a">
-    <link rel="stylesheet" href="css/home.css?v=20261204e">
+    <link rel="stylesheet" href="css/home.css?v=20261204f">
     <link rel="stylesheet" href="css/nav.css?v=20261204e">
     <link rel="stylesheet" href="css/account.css?v=20261121a">
     <link rel="stylesheet" href="css/item-page.css?v=20261204e">
@@ -257,6 +257,8 @@
                 </div>
             </section>
 
+            <!-- 主体区：电脑端左侧资源列表 + 右侧快捷边栏（手机端单栏保持原样） -->
+            <div class="home-content-layout">
             <!-- 模块区 -->
             <div class="modules-container" id="modulesContainer">
                 <!-- 待汉化模块 -->
@@ -319,6 +321,67 @@
                     </div>
                     <nav class="pager" id="donePager" aria-label="展示区分页" style="display:none;"></nav>
                 </div>
+            </div>
+
+            <!-- 电脑端右侧边栏（>= 900px 显示，手机端隐藏） -->
+            <aside class="home-sidebar" id="homeSidebar" aria-label="快捷筛选与工具">
+                <div class="home-side-card">
+                    <div class="home-side-head">
+                        <h3 class="home-side-title">🔍 快捷搜索</h3>
+                        <button type="button" class="side-reset-btn" id="sideResetFiltersBtn" style="display:none;">重置筛选</button>
+                    </div>
+                    <form class="side-search-wrap" role="search" autocomplete="off" onsubmit="return false;">
+                        <input type="search" class="side-search-input" id="sideSearchInput" placeholder="搜索资源名 / 作者 / 版本..."
+                            autocomplete="off" name="tianji-side-search" autocorrect="off" autocapitalize="off" spellcheck="false"
+                            data-lpignore="true" data-1p-ignore="true" data-form-type="other">
+                        <button type="button" class="side-search-clear" id="sideSearchClear" style="display:none;" aria-label="清空搜索">✕</button>
+                    </form>
+                </div>
+
+                <div class="home-side-card">
+                    <div class="home-side-head">
+                        <h3 class="home-side-title">📂 资源分类</h3>
+                    </div>
+                    <div class="side-chip-group" id="sideCatList" role="group" aria-label="按分类筛选"></div>
+                    <div class="home-side-head side-subhead">
+                        <h3 class="home-side-title">🧱 MC 适用版本</h3>
+                    </div>
+                    <div class="side-chip-group" id="sideVersionList" role="group" aria-label="按 MC 版本筛选"></div>
+                </div>
+
+                <div class="home-side-card">
+                    <div class="home-side-head">
+                        <h3 class="home-side-title">🧰 快捷工具与参与</h3>
+                    </div>
+                    <div class="side-tool-list">
+                        <button type="button" class="side-tool-btn" data-side-action="tool">
+                            <span class="side-tool-icon">🧰</span>
+                            <span class="side-tool-text"><b>妙妙工具</b><small>基岩版实用辅助工具</small></span>
+                            <span class="side-tool-arrow">›</span>
+                        </button>
+                        <button type="button" class="side-tool-btn" data-side-action="submit" data-side-non-admin>
+                            <span class="side-tool-icon">📤</span>
+                            <span class="side-tool-text"><b>投稿资源</b><small>分享你的汉化或作品</small></span>
+                            <span class="side-tool-arrow">›</span>
+                        </button>
+                        <button type="button" class="side-tool-btn" data-side-action="request" data-side-non-admin>
+                            <span class="side-tool-icon">🙋</span>
+                            <span class="side-tool-text"><b>求汉化</b><small>许愿想玩的基岩版模组</small></span>
+                            <span class="side-tool-arrow">›</span>
+                        </button>
+                        <button type="button" class="side-tool-btn" data-side-action="addons">
+                            <span class="side-tool-icon">🧩</span>
+                            <span class="side-tool-text"><b>栈主的附加包</b><small>原创与自制作品合集</small></span>
+                            <span class="side-tool-arrow">›</span>
+                        </button>
+                        <button type="button" class="side-tool-btn side-tool-warm" data-side-action="sponsor">
+                            <span class="side-tool-icon">☕</span>
+                            <span class="side-tool-text"><b>请栈主喝咖啡</b><small>支持译栈持续维护</small></span>
+                            <span class="side-tool-arrow">›</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
             </div>
 
             <!-- 管理员：一键跳到底部导入处 -->
@@ -1341,11 +1404,11 @@
         </div>
     </div>
 
-    <script src="js/config.js?v=20261121a" defer></script>
+    <script src="js/config.js?v=20261204f" defer></script>
     <script src="js/utils.js?v=20261203e" defer></script>
     <script src="js/data.js?v=20261121a" defer></script>
     <script src="js/announcement.js?v=20261121a" defer></script>
-    <script src="js/list.js?v=20261121a" defer></script>
+    <script src="js/list.js?v=20261204f" defer></script>
     <script src="js/edit.js?v=20261128e" defer></script>
     <script src="js/auth.js?v=20261121a" defer></script>
     <script src="js/messages.js?v=20261204e" defer></script>
@@ -1359,7 +1422,7 @@
     <script src="js/comments.js?v=20261203c" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>
     <script src="js/user-space.js?v=20261203c" defer></script>
-    <script src="js/featured.js?v=20261204e" defer></script>
+    <script src="js/featured.js?v=20261204f" defer></script>
     <script src="js/testing.js?v=20261121a" defer></script>
     <script src="js/app-shell.js?v=20261121a" defer></script>
     <script src="js/router.js?v=20261204e" defer></script>
