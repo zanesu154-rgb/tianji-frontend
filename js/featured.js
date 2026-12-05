@@ -39,8 +39,19 @@ function featuredSlideHtml(item, i) {
 
 function renderFeatured(allDone) {
     const box = document.getElementById('featuredHero');
+    const hero = document.getElementById('homeHero');
+    const appEl = document.getElementById('app');
     const list = allDone.filter(i => i.featured > 0).sort((a, b) => a.featured - b.featured);
-    const show = list.length > 0 && !searchQuery && donePage === 1;
+    const showHero = !searchQuery && donePage === 1;
+    const show = list.length > 0 && showHero;
+    if (hero) {
+        hero.classList.toggle('hero-hidden', !showHero);
+        hero.classList.toggle('no-featured', list.length === 0);
+    }
+    if (appEl) {
+        appEl.classList.toggle('hero-active', showHero);
+    }
+    updateHeroStats(allDone);
     box.style.display = show ? '' : 'none';
     if (!show) { stopFeatured(); return; }
 
@@ -63,6 +74,15 @@ function renderFeatured(allDone) {
     }
     showFeatured(ft.index, false);
     startFeatured();
+}
+
+function updateHeroStats(allDone) {
+    const doneEl = document.getElementById('heroStatDone');
+    const testingEl = document.getElementById('heroStatTesting');
+    const ratingsEl = document.getElementById('heroStatRatings');
+    if (doneEl) doneEl.textContent = allDone.length;
+    if (testingEl) testingEl.textContent = allDone.filter(i => i.testing).length;
+    if (ratingsEl) ratingsEl.textContent = allDone.reduce((sum, i) => sum + (Number(i.ratingCount) || 0), 0);
 }
 
 function showFeatured(i, animate = true) {
@@ -112,7 +132,9 @@ async function refreshProgress() {
 function updateProgressChips(doingLocal, todoLocal) {
     const doing = isAdmin ? doingLocal : (progressCounts ? progressCounts.doing : 0);
     const chip = document.getElementById('doingChip');
+    const heroDoing = document.getElementById('heroStatDoing');
     if (doing === undefined) return;
+    if (heroDoing) heroDoing.textContent = doing;
     chip.style.display = doing > 0 ? '' : 'none';
     chip.innerHTML = `🔧 ${doing}<span class="dc-label"> 个汉化中</span>`;
     chip.title = `${doing} 个资源正在汉化中`;
@@ -199,5 +221,27 @@ function setupFeaturedEvents() {
         if (e.key === 'ArrowLeft') { showFeatured(ft.index - 1); startFeatured(); }
         if (e.key === 'ArrowRight') { showFeatured(ft.index + 1); startFeatured(); }
     });
+
+    const scrollToDone = () => {
+        const el = document.getElementById('doneModule');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const browseBtn = document.getElementById('heroBrowseBtn');
+    if (browseBtn) browseBtn.addEventListener('click', scrollToDone);
+    const heroMyAddons = document.getElementById('heroMyAddonsBtn');
+    if (heroMyAddons) heroMyAddons.addEventListener('click', () => document.getElementById('myAddonsBtn')?.click());
+    const heroSponsor = document.getElementById('heroSponsorBtn');
+    if (heroSponsor) heroSponsor.addEventListener('click', () => document.getElementById('sponsorBtn')?.click());
+    const statDoneBtn = document.getElementById('heroStatDoneBtn');
+    if (statDoneBtn) statDoneBtn.addEventListener('click', () => {
+        if (currentSort === 'testing') document.querySelector('#sortBar [data-sort="new"]')?.click();
+        scrollToDone();
+    });
+    const statTestBtn = document.getElementById('heroStatTestingBtn');
+    if (statTestBtn) statTestBtn.addEventListener('click', () => {
+        document.querySelector('#sortBar [data-sort="testing"]')?.click();
+        scrollToDone();
+    });
+
     refreshProgress();
 }

@@ -1131,3 +1131,151 @@ body.is-sorting * {
 /* 在 App 里不显示「下载 App」 */
 html.in-app .footer-app { display: none; }
 #appVersionLabel:not(:empty)::before { content: '· '; }
+
+/* ==================== 电脑端首页 Hero 区（>= 900px；手机端保持原样） ==================== */
+.home-hero-intro,
+.home-hero-stats {
+    display: none;
+}
+.home-hero-media {
+    min-width: 0;
+}
+
+@media (min-width: 900px) {
+    #pageHome .app,
+    .top-nav .top-nav-inner,
+    .announce-banner .announce-banner-inner {
+        max-width: 1140px;
+    }
+
+    /* 电脑端 Hero 展示时，赞助与栈主附加包按钮已整合进左侧操作区，隐藏旧 top-bar 避免重复 */
+    #pageHome .app.hero-active .top-bar {
+        display: none;
+    }
+
+    .home-hero {
+        margin: 0 0 1.35rem;
+        padding: 1.55rem 1.7rem 1.25rem;
+        border-radius: 24px;
+        background: linear-gradient(135deg, var(--bg-module) 0%, var(--bg-header) 100%);
+        border: 1px solid var(--border-soft);
+        box-shadow: var(--shadow-soft);
+    }
+    [data-theme="dark"] .home-hero {
+        background: linear-gradient(135deg, #1b222d 0%, #171d27 100%);
+        border-color: var(--border);
+    }
+    .home-hero.hero-hidden {
+        display: none;
+    }
+
+    .home-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
+        gap: 1.6rem;
+        align-items: center;
+    }
+    .home-hero.no-featured .home-hero-grid {
+        grid-template-columns: 1fr;
+    }
+    .home-hero.no-featured .home-hero-media {
+        display: none;
+    }
+
+    .home-hero-intro {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+    .home-hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.78rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--accent-text);
+        background: var(--accent-light);
+        border: 1px solid var(--accent-border);
+    }
+    .home-hero-title {
+        margin: 0;
+        font-size: 2.15rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        line-height: 1.15;
+        color: var(--text-main);
+    }
+    .home-hero-desc {
+        margin: 0;
+        font-size: 0.94rem;
+        line-height: 1.65;
+        color: var(--text-sub);
+        max-width: 34em;
+    }
+    .home-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 0.25rem;
+    }
+    .home-hero-cta {
+        border-radius: 999px;
+        padding: 0.62rem 1.25rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    .home-hero-subbtn {
+        padding: 0.58rem 1.05rem;
+        font-size: 0.86rem;
+    }
+
+    /* 底部实时统计条 */
+    .home-hero-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 1.3rem;
+        padding-top: 1.05rem;
+        border-top: 1px solid var(--border-light);
+    }
+    .hero-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.18rem;
+        padding: 0.65rem 0.6rem;
+        border-radius: 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-light);
+        color: var(--text-main);
+        font-family: inherit;
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .hero-stat-btn {
+        cursor: pointer;
+    }
+    .hero-stat-btn:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent-border);
+        background: var(--bg-hover);
+    }
+    .hero-stat-num {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1.15;
+        color: var(--accent-text);
+        font-variant-numeric: tabular-nums;
+    }
+    .hero-stat-label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+}
+
