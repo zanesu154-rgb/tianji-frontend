@@ -117,7 +117,7 @@ async function tryLogin() {
     isAdmin = currentRole === 'admin';
     try {
         const data = await api('GET', '/users/me');
-        saveSession(authToken, data.username, data.role, data.avatar || '', data.id || '');
+        saveSession(data.token || authToken, data.username, data.role, data.avatar || '', data.id || '');
     } catch (e) {
         if (e.status === 401) clearSession();
         // 网络错误：保留本地登录状态，稍后再试
