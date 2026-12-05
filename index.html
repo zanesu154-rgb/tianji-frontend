@@ -62,7 +62,7 @@
     </script>
     <link rel="stylesheet" href="css/base.css?v=20261121a">
     <link rel="stylesheet" href="css/splash.css?v=20261121a">
-    <link rel="stylesheet" href="css/home.css?v=20261121a">
+    <link rel="stylesheet" href="css/home.css?v=20261204d">
     <link rel="stylesheet" href="css/nav.css?v=20261121a">
     <link rel="stylesheet" href="css/account.css?v=20261121a">
     <link rel="stylesheet" href="css/item-page.css?v=20261204c">
@@ -75,7 +75,7 @@
     <link rel="stylesheet" href="css/chat.css?v=20261130a">
     <link rel="stylesheet" href="css/avatar.css?v=20261121a">
     <link rel="stylesheet" href="css/user-space.css?v=20261121a">
-    <link rel="stylesheet" href="css/featured.css?v=20261128a">
+    <link rel="stylesheet" href="css/featured.css?v=20261204d">
     <link rel="stylesheet" href="css/markdown.css?v=20261130e">
 </head>
 
@@ -208,8 +208,43 @@
                 <button class="archive-menu-item" data-category="map">地图</button>
             </div>
 
-            <!-- 栈主推荐：首页大图轮播（搜索时、翻到第 2 页以后隐藏） -->
-            <section class="featured" id="featuredHero" style="display:none;" aria-roledescription="carousel" aria-label="栈主推荐"></section>
+            <!-- 电脑端首页 Hero 区（>= 900px 展示品牌介绍 + 右侧无遮挡 16:9 精选轮播 + 底部实时统计；手机端仅透明包裹轮播，保持原布局不变） -->
+            <section class="home-hero" id="homeHero" aria-label="站点概览与精选推荐">
+                <div class="home-hero-grid">
+                    <div class="home-hero-intro">
+                        <span class="home-hero-eyebrow">🌌 我的世界基岩版汉化分享站</span>
+                        <h2 class="home-hero-title">天际译栈</h2>
+                        <p class="home-hero-desc">精选 Minecraft 基岩版附加包、材质包、光影与地图汉化作品，免费分享给每一位冒险者。</p>
+                        <div class="home-hero-actions">
+                            <button type="button" class="btn btn-primary home-hero-cta" id="heroBrowseBtn">📚 浏览资源库</button>
+                            <button type="button" class="myaddons-btn home-hero-subbtn" id="heroMyAddonsBtn">🧩 栈主的附加包</button>
+                            <button type="button" class="sponsor-btn home-hero-subbtn" id="heroSponsorBtn">☕ 请栈主喝一杯咖啡</button>
+                        </div>
+                    </div>
+                    <div class="home-hero-media">
+                        <!-- 栈主推荐：首页大图轮播（搜索时、翻到第 2 页以后隐藏） -->
+                        <section class="featured" id="featuredHero" style="display:none;" aria-roledescription="carousel" aria-label="栈主推荐"></section>
+                    </div>
+                </div>
+                <div class="home-hero-stats" aria-label="站点实时统计">
+                    <button type="button" class="hero-stat hero-stat-btn" id="heroStatDoneBtn" title="查看全部已汉化资源">
+                        <span class="hero-stat-num" id="heroStatDone">-</span>
+                        <span class="hero-stat-label">📚 已汉化资源</span>
+                    </button>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num" id="heroStatDoing">-</span>
+                        <span class="hero-stat-label">🔧 正在汉化中</span>
+                    </div>
+                    <button type="button" class="hero-stat hero-stat-btn" id="heroStatTestingBtn" title="查看待测试资源">
+                        <span class="hero-stat-num" id="heroStatTesting">-</span>
+                        <span class="hero-stat-label">🧪 待测试资源</span>
+                    </button>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num" id="heroStatRatings">-</span>
+                        <span class="hero-stat-label">⭐ 累计评价</span>
+                    </div>
+                </div>
+            </section>
 
             <!-- 模块区 -->
             <div class="modules-container" id="modulesContainer">
@@ -1313,7 +1348,7 @@
     <script src="js/comments.js?v=20261203c" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>
     <script src="js/user-space.js?v=20261203c" defer></script>
-    <script src="js/featured.js?v=20261121a" defer></script>
+    <script src="js/featured.js?v=20261204d" defer></script>
     <script src="js/testing.js?v=20261121a" defer></script>
     <script src="js/app-shell.js?v=20261121a" defer></script>
     <script src="js/router.js?v=20261203f" defer></script>
