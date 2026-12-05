@@ -149,10 +149,10 @@ function buildItemPageHtml(item) {
     const title = item.original || '未知';
     const cat = item.category || 'addon';
 
-    const gallery = imgs.length ? `
-        <div class="ip-gallery">
+    const makeGallery = (extraClass) => imgs.length ? `
+        <div class="ip-gallery${extraClass ? ' ' + extraClass : ''}">
             <button class="ip-cover" data-ip-cover title="查看大图">
-                <img id="ipCoverImg" src="${escapeHtml(imgs[0])}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer"
+                <img class="ip-cover-img" src="${escapeHtml(imgs[0])}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer"
                     onerror="this.closest('.ip-gallery').style.display='none'">
             </button>
             ${imgs.length > 1 ? `<div class="ip-thumbs">${imgs.map((u, i) => `
@@ -160,6 +160,8 @@ function buildItemPageHtml(item) {
                     <img src="${escapeHtml(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">
                 </button>`).join('')}</div>` : ''}
         </div>` : '';
+    const mobileGallery = makeGallery('ip-mobile-only ip-hero-mobile-gallery');
+    const desktopGallery = makeGallery('ip-desktop-only');
 
     const links = [
         ['translationLink', '⬇ 汉化版下载', true],
@@ -232,6 +234,7 @@ function buildItemPageHtml(item) {
 
     return `
         <header class="ip-card ip-hero-card">
+            ${mobileGallery}
             <div class="ip-hero-left">
                 ${imgs.length ? `<button class="ip-hero-icon" data-ip-cover title="查看大图"><img src="${escapeHtml(imgs[0])}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></button>` : ''}
                 <div class="ip-hero-text">
@@ -261,7 +264,7 @@ function buildItemPageHtml(item) {
         <div class="ip-layout">
             <div class="ip-main">
                 <article class="ip-card ip-main-card">
-                    ${gallery}
+                    ${desktopGallery}
                     ${isDone && item.testing ? `<div class="ip-testing" id="ipTesting">
                         <div class="ip-testing-head">🧪 <b>这个汉化还在测试中</b></div>
                         <p>可能有没汉化或翻译不准的地方。玩过之后欢迎告诉栈主，3 人测试通过后就会转为正式版。</p>
@@ -272,7 +275,7 @@ function buildItemPageHtml(item) {
                         </div>
                     </div>` : ''}
 
-                    <section class="ip-section" style="margin-top:${gallery || (isDone && item.testing) ? '1.3rem' : '0'};">
+                    <section class="ip-section ip-first-section" style="margin-top:${desktopGallery || (isDone && item.testing) ? '1.3rem' : '0'};">
                         <h2>简介</h2>
                         ${item.description ? `<div class="ip-desc">${linkifyText(item.description, { embedVideo: true })}</div>` : '<div class="ip-empty">暂无简介</div>'}
                     </section>
@@ -338,8 +341,9 @@ function getCurrentPageItem() {
 function selectItemImage(idx) {
     if (!itemPageImages.length) return;
     itemPageImageIdx = (idx + itemPageImages.length) % itemPageImages.length;
-    const img = document.getElementById('ipCoverImg');
-    if (img) img.src = itemPageImages[itemPageImageIdx];
+    document.querySelectorAll('.ip-cover-img').forEach(img => {
+        img.src = itemPageImages[itemPageImageIdx];
+    });
     document.querySelectorAll('.ip-thumb').forEach(t => {
         t.classList.toggle('active', Number(t.dataset.ipThumb) === itemPageImageIdx);
     });

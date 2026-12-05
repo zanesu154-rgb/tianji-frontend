@@ -968,8 +968,11 @@
     margin-top: 0;
 }
 
-/* 手机与窄屏（< 900px）：自动回退单栏，不改变手机端体验 */
+/* 手机与窄屏（< 900px）：自动回退单栏，封面图置顶 */
 @media (max-width: 899px) {
+    .ip-desktop-only {
+        display: none !important;
+    }
     .ip-card {
         min-width: 0;
         max-width: 100%;
@@ -977,8 +980,18 @@
     .ip-hero-card {
         flex-direction: column;
         align-items: stretch;
+        gap: 0.9rem;
         padding: 1.2rem;
         border-radius: 22px;
+    }
+    .ip-hero-mobile-gallery {
+        margin-bottom: 0.1rem;
+    }
+    .ip-main-card > .ip-first-section:first-of-type {
+        margin-top: 0 !important;
+    }
+    .ip-main-card .ip-testing + .ip-first-section {
+        margin-top: 1.1rem !important;
     }
     .ip-hero-icon {
         display: none;
