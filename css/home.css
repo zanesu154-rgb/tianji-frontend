@@ -1312,6 +1312,10 @@ html.in-app .footer-app { display: none; }
         gap: 1rem;
         position: sticky;
         top: 116px;
+        max-height: calc(100vh - 132px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        padding-right: 2px;
         min-width: 0;
     }
     .home-side-card {
@@ -1601,6 +1605,84 @@ html.in-app .footer-app { display: none; }
     border-color: var(--accent-border);
     color: var(--accent-text);
 }
+
+/* 电脑端右侧边栏：多类别下拉折叠主题标签 */
+#sideTagList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.side-tag-current {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 10px;
+    background: var(--accent-light);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.side-tag-clear {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 0 0.2rem;
+    line-height: 1;
+    opacity: 0.75;
+}
+.side-tag-clear:hover {
+    opacity: 1;
+}
+.side-tag-group {
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: var(--bg-card);
+    overflow: hidden;
+}
+.side-tag-group.has-active {
+    border-color: var(--accent-border);
+}
+.side-tag-group-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.48rem 0.7rem;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.side-tag-group-btn:hover {
+    background: var(--bg-hover);
+}
+.side-tag-group-arrow {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    transition: transform 0.18s ease;
+}
+.side-tag-group.open .side-tag-group-arrow {
+    transform: rotate(180deg);
+}
+.side-tag-group-body {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    padding: 0.15rem 0.65rem 0.65rem;
+}
+.side-tag-group.open .side-tag-group-body {
+    display: flex;
+}
+
 
 
 
