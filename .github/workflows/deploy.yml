@@ -28,11 +28,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      changed: ${{ steps.build.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -57,6 +56,13 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed != 'false'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        if: steps.build.outputs.changed != 'false'
         uses: actions/deploy-pages@v4
