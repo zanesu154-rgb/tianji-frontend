@@ -347,7 +347,7 @@ function renderHomeSidebar(allDone) {
         verBox.innerHTML = chips.join('');
     }
 
-    // 4. 二级主题标签筛选（仅展示已有资源的标签）
+    // 4. 二级主题标签筛选（多类别下拉折叠，避免侧栏过长被截断）
     const tagBox = document.getElementById('sideTagList');
     const tagWrap = document.getElementById('sideTagWrap');
     if (tagBox) {
@@ -358,12 +358,37 @@ function renderHomeSidebar(allDone) {
         const activeTags = ITEM_TAGS.filter(([k]) => tagCounts[k] > 0 || currentTag === k);
         if (tagWrap) tagWrap.style.display = activeTags.length ? '' : 'none';
         if (activeTags.length) {
-            tagBox.innerHTML = [
-                `<button type="button" class="side-chip${currentTag === 'all' ? ' active' : ''}" data-side-tag="all">全部</button>`,
-                ...activeTags.map(([k, emoji, label]) =>
-                    `<button type="button" class="side-chip${currentTag === k ? ' active' : ''}" data-side-tag="${k}">${emoji} ${label}<span class="side-chip-cnt">${tagCounts[k] || 0}</span></button>`
-                )
-            ].join('');
+            const TAG_GROUPS = [
+                ['adventure', '⚔️ 冒险与战斗', ['rpg', 'combat', 'mobs', 'biome']],
+                ['theme', '👻 题材与特色', ['horror', 'ip', 'military', 'survival', 'story']],
+                ['craft', '🛠️ 科技与生活', ['tech', 'utility', 'life', 'visual']],
+                ['origin', '✨ 来源与精品', ['java', 'market']]
+            ];
+            if (!window._openTagGroups) window._openTagGroups = new Set();
+            // 若当前选中了某个标签，自动展开其所在分组
+            const activePill = currentTag !== 'all' && ITEM_TAG_MAP[currentTag]
+                ? `<div class="side-tag-current"><span>已选：${ITEM_TAG_MAP[currentTag].emoji} ${ITEM_TAG_MAP[currentTag].label}</span><button type="button" class="side-tag-clear" data-side-tag="all" title="清除标签筛选">✕</button></div>`
+                : '';
+            const groupsHtml = TAG_GROUPS.map(([gid, gtitle, keys]) => {
+                const itemsInGroup = keys
+                    .filter(k => tagCounts[k] > 0 || currentTag === k)
+                    .map(k => [k, ITEM_TAG_MAP[k]]);
+                if (!itemsInGroup.length) return '';
+                const hasSelected = itemsInGroup.some(([k]) => k === currentTag);
+                const isOpen = hasSelected || window._openTagGroups.has(gid);
+                return `<div class="side-tag-group${isOpen ? ' open' : ''}${hasSelected ? ' has-active' : ''}">
+                    <button type="button" class="side-tag-group-btn" data-side-tag-group="${gid}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                        <span>${gtitle}</span>
+                        <span class="side-tag-group-arrow">▾</span>
+                    </button>
+                    <div class="side-tag-group-body">
+                        ${itemsInGroup.map(([k, info]) =>
+                            `<button type="button" class="side-chip${currentTag === k ? ' active' : ''}" data-side-tag="${k}">${info.emoji} ${info.label}<span class="side-chip-cnt">${tagCounts[k] || 0}</span></button>`
+                        ).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+            tagBox.innerHTML = activePill + groupsHtml;
         }
     }
 
@@ -421,6 +446,18 @@ function setupHomeSidebarEvents() {
     }
 
     sidebar.addEventListener('click', (e) => {
+        const groupBtn = e.target.closest('[data-side-tag-group]');
+        if (groupBtn) {
+            const gid = groupBtn.dataset.sideTagGroup;
+            if (!window._openTagGroups) window._openTagGroups = new Set();
+            const wrap = groupBtn.closest('.side-tag-group');
+            const willOpen = !wrap.classList.contains('open');
+            wrap.classList.toggle('open', willOpen);
+            groupBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) window._openTagGroups.add(gid);
+            else window._openTagGroups.delete(gid);
+            return;
+        }
         const catBtn = e.target.closest('[data-side-cat]');
         if (catBtn) {
             syncCategoryUI(catBtn.dataset.sideCat);
