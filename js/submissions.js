@@ -128,7 +128,7 @@ async function submitRequest() {
     if (!body.original) { showToast('请填写资源的英文名'); return; }
     if (!body.link) { showToast('请填写作者直链（没有就填原版链接）'); return; }
     if (!isValidHttpUrl(body.link)) {
-        showToast('请输入有效的链接（例如 https://...）');
+        showToast('请输入以 http:// 或 https:// 开头的有效网址');
         document.getElementById('subAuthorLink').focus();
         return;
     }
@@ -169,7 +169,7 @@ async function submitSubmission() {
         [body.authorLink, '作者直链', 'subAuthorLink']
     ]) {
         if (val && !isValidHttpUrl(val)) {
-            showToast(`${label}无效，请使用有效链接（例如 https://...）`);
+            showToast(`${label}无效，请填写以 http:// 或 https:// 开头的有效网址`);
             document.getElementById(elId).focus();
             return;
         }

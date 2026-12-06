@@ -219,16 +219,24 @@ function normalizeUrl(raw) {
     return 'https://' + s;
 }
 
+const FAKE_URL_TLDS = new Set([
+    'mcpack', 'mcaddon', 'mcworld', 'mctemplate', 'zip', 'rar', '7z',
+    'apk', 'ipa', 'exe', 'msi', 'dmg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'mp4', 'txt', 'json', 'pdf'
+]);
+
 function isValidHttpUrl(raw) {
-    const u = normalizeUrl(raw);
-    if (!u) return false;
+    const s = String(raw || '').trim();
+    if (!s || /\s/.test(s) || !/^https?:\/\//i.test(s)) return false;
     try {
-        const parsed = new URL(u);
+        const parsed = new URL(s);
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
-        const host = parsed.hostname;
-        if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..')) return false;
-        const tld = host.split('.').pop();
-        if (!/^[a-zA-Z]{2,}$/.test(tld) && !/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
+        const host = parsed.hostname.toLowerCase();
+        if (!host || host === 'localhost' || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..')) return false;
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[')) return false;
+        const labels = host.split('.');
+        if (labels.some(l => !l || l.length > 63 || !/^[a-z0-9-]+$/i.test(l) || l.startsWith('-') || l.endsWith('-'))) return false;
+        const tld = labels[labels.length - 1];
+        if (!/^[a-z]{2,24}$/.test(tld) || FAKE_URL_TLDS.has(tld)) return false;
         return true;
     } catch (e) {
         return false;
