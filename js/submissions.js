@@ -124,7 +124,7 @@ function openSubmitModal(kind) {
 
 async function submitRequest() {
     const v = id => document.getElementById(id).value.trim();
-    const body = { kind: 'request', original: v('subOriginal'), link: v('subAuthorLink'), category: document.getElementById('subCategory').value };
+    const body = { kind: 'request', original: v('subOriginal'), translated: v('subTranslated'), link: v('subAuthorLink'), category: document.getElementById('subCategory').value };
     if (!body.original) { showToast('请填写资源的英文名'); return; }
     if (!body.link) { showToast('请填写作者直链（没有就填原版链接）'); return; }
     if (!isValidHttpUrl(body.link)) {
