@@ -250,7 +250,8 @@ function setupFeaturedEvents() {
             if (!btn) return;
             const act = btn.dataset.navAction;
             if (act === 'home') {
-                if (currentPage !== 'home') showPage('home');
+                if (currentPage === 'item') goBackToList();
+                else if (currentPage !== 'home') showPage('home');
                 else window.scrollTo({ top: 0, behavior: 'smooth' });
             } else if (act === 'addons') {
                 location.hash = '#addons';
