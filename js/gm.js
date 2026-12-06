@@ -350,6 +350,7 @@ function openReviewModal(id) {
         document.getElementById(elId).value = s[key] || '';
     });
     document.getElementById('reviewCategory').value = s.category || 'addon';
+    renderTagPicker('reviewTagsPicker', s.tags || []);
     document.getElementById('reviewStatus').value = (s.translation_link || s.translated) ? 'done' : 'todo';
     document.getElementById('reviewNote').value = '';
     const isRequest = s.kind === 'request';
@@ -388,6 +389,7 @@ async function approveSubmission() {
         translated: v('reviewTranslated'),
         author: v('reviewAuthor'),
         category: document.getElementById('reviewCategory').value,
+        tags: readTagPicker('reviewTagsPicker'),
         originalLink: v('reviewOriginalLink'),
         translationLink: v('reviewTranslationLink'),
         authorLink: v('reviewAuthorLink'),
@@ -1067,6 +1069,44 @@ async function onGmUserAction(e) {
                 if (currentPage === 'account' && location.hash.startsWith('#account/gm-users')) loadGmUsersPage();
                 else { loadGmUsers(); loadGmStats(); }
             } catch (err) { showToast(err.message || '删除失败'); }
+        }
+    }
+
+    // 管理员：批量导入标签（JSON 映射）
+    const batchTagsBtn = document.getElementById('batchTagsBtn');
+    const batchTagsModal = document.getElementById('batchTagsModal');
+    const batchTagsInput = document.getElementById('batchTagsInput');
+    const batchTagsSaveBtn = document.getElementById('batchTagsSaveBtn');
+    const batchTagsCancelBtn = document.getElementById('batchTagsCancelBtn');
+    if (batchTagsBtn && batchTagsModal) {
+        batchTagsBtn.addEventListener('click', () => {
+            if (batchTagsInput) batchTagsInput.value = '';
+            batchTagsModal.classList.add('show');
+        });
+        if (batchTagsCancelBtn) batchTagsCancelBtn.addEventListener('click', () => batchTagsModal.classList.remove('show'));
+        batchTagsModal.addEventListener('click', (e) => {
+            if (e.target === batchTagsModal) batchTagsModal.classList.remove('show');
+        });
+        if (batchTagsSaveBtn) {
+            batchTagsSaveBtn.addEventListener('click', async () => {
+                const raw = (batchTagsInput?.value || '').trim();
+                if (!raw) { showToast('请先粘贴标签 JSON'); return; }
+                let mapping;
+                try { mapping = JSON.parse(raw); } catch { showToast('JSON 格式有误，请检查是否完整粘贴'); return; }
+                batchTagsSaveBtn.disabled = true;
+                try {
+                    const r = await api('POST', '/items/batch-tags', { mapping });
+                    batchTagsModal.classList.remove('show');
+                    showToast(`批量打标完成：已更新 ${r.updated} 条${r.skipped ? `，跳过 ${r.skipped} 条` : ''}`);
+                    clearCache();
+                    await fetchFreshItems();
+                    render();
+                } catch (err) {
+                    showToast(err.message || '批量导入失败');
+                } finally {
+                    batchTagsSaveBtn.disabled = false;
+                }
+            });
         }
     }
 }

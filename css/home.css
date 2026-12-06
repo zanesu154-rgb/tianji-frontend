@@ -1508,4 +1508,99 @@ html.in-app .footer-app { display: none; }
     }
 }
 
+/* ==================== 二级主题标签：手机端横向滑动条 & 弹窗多选器 & 详情页可点标签 ==================== */
+.mobile-tag-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem 0.55rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg-module);
+}
+.mobile-tag-bar::-webkit-scrollbar {
+    display: none;
+}
+.m-tag-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.m-tag-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+}
+.m-tag-cnt {
+    font-size: 0.68rem;
+    opacity: 0.72;
+}
+@media (min-width: 900px) {
+    /* 电脑端右侧边栏已有「主题标签」，隐藏手机端横向条避免重复 */
+    .mobile-tag-bar {
+        display: none !important;
+    }
+}
+
+/* 弹窗里的多选标签选择器 */
+.tag-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+}
+.tag-pick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.tag-pick-chip:hover {
+    background: var(--bg-hover);
+    color: var(--text-main);
+}
+.tag-pick-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* 详情页可点击的主题标签 */
+.ip-tag.ip-topic-tag {
+    border: 1px solid var(--border);
+    background: var(--bg-tag);
+    color: var(--text-sub);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.ip-tag.ip-topic-tag:hover {
+    background: var(--accent-light);
+    border-color: var(--accent-border);
+    color: var(--accent-text);
+}
+
+
 

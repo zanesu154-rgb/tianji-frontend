@@ -243,6 +243,7 @@ function buildItemPageHtml(item) {
                         <span class="ip-tag">${CATEGORY_EMOJI[cat] || ''} ${CATEGORY_LABELS[cat] || '附加包'}</span>
                         ${item.mcVersion ? `<span class="ip-mobile-only">${versionChip(item.mcVersion, 'mc', '适用版本')}</span>` : ''}
                         ${!isDone ? `<span class="ip-tag muted">${STATUS_LABELS[item.status] || ''}</span>` : ''}
+                        ${(item.tags || []).map(k => ITEM_TAG_MAP[k] ? `<button type="button" class="ip-tag ip-topic-tag" data-ip-tag="${k}" title="点击查看同类资源">${ITEM_TAG_MAP[k].emoji} ${ITEM_TAG_MAP[k].label}</button>` : '').join('')}
                     </div>
                     <h1 class="ip-title">${escapeHtml(item.translated || title)}</h1>
                     ${item.translated ? `<div class="ip-subtitle"><span>${escapeHtml(title)}</span>${item.packVersion ? `<span class="ip-mobile-only">${versionChip(item.packVersion, 'pack', '包体版本')}</span>` : ''}</div>` : (item.packVersion ? `<div class="ip-subtitle ip-mobile-only">${versionChip(item.packVersion, 'pack', '包体版本')}</div>` : '')}
@@ -552,6 +553,15 @@ function setupItemPageEvents() {
         if (star) { rateItem(item.id, Number(star.dataset.ipStar)); return; }
         if (t.closest('[data-ip-unrate]')) { rateItem(item.id, 0); return; }
 
+        const topicTag = t.closest('[data-ip-tag]');
+        if (topicTag) {
+            currentTag = topicTag.dataset.ipTag || 'all';
+            showPage('home');
+            render();
+            const el = document.getElementById('doneModule');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
         if (t.closest('[data-ip-jump]')) { jumpToDownloads(); return; }
         if (t.closest('[data-ip-share]')) { shareItem(item); return; }
         if (t.closest('[data-ip-feedback]')) { focusCommentBox(true); return; }

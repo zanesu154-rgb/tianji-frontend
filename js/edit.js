@@ -23,6 +23,7 @@ function openEditModal(id) {
     document.getElementById('editFeatured').checked = !!item.featured;
     document.getElementById('editBumpUpdated').checked = false;
     document.getElementById('editCategory').value = item.category || 'addon';
+    renderTagPicker('editTagsPicker', item.tags || []);
     // 「待测试」= 已汉化 + 测试标记
     document.getElementById('editStatus').value = item.status === STATUS.DONE && item.testing ? 'testing' : (item.status || STATUS.TODO);
     document.getElementById('editImages').value = item.images || '';
@@ -58,6 +59,7 @@ async function saveEditModal() {
         description: document.getElementById('editDescription').value.trim(),
         detailDesc: document.getElementById('editDetailDesc').value.trim(),
         category: document.getElementById('editCategory').value,
+        tags: readTagPicker('editTagsPicker'),
         status: document.getElementById('editStatus').value === 'testing' ? STATUS.DONE : document.getElementById('editStatus').value,
         translated: document.getElementById('editTranslated').value.trim(),
         images: document.getElementById('editImages').value.trim(),

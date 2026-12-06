@@ -34,8 +34,42 @@ function filterDoneItems(list) {
     if (currentMcVersion && currentMcVersion !== 'all') {
         result = result.filter(item => extractMcMajorMinor(item.mcVersion) === currentMcVersion);
     }
+    // 按二级主题标签筛选
+    if (currentTag && currentTag !== 'all') {
+        result = result.filter(item => Array.isArray(item.tags) && item.tags.includes(currentTag));
+    }
     // 再按搜索关键词筛选（与待汉化共用同一套搜索规则）
     return filterItems(result);
+}
+
+function renderMobileTagBar(allDone) {
+    const bar = document.getElementById('mobileTagBar');
+    if (!bar) return;
+    const counts = {};
+    allDone.forEach(it => {
+        (it.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+    });
+    const activeTags = ITEM_TAGS.filter(([k]) => counts[k] > 0 || currentTag === k);
+    if (!activeTags.length) {
+        bar.style.display = 'none';
+        return;
+    }
+    bar.style.display = '';
+    bar.innerHTML = [
+        `<button type="button" class="m-tag-chip${currentTag === 'all' ? ' active' : ''}" data-m-tag="all">全部标签</button>`,
+        ...activeTags.map(([k, emoji, label]) =>
+            `<button type="button" class="m-tag-chip${currentTag === k ? ' active' : ''}" data-m-tag="${k}">${emoji} ${label}<span class="m-tag-cnt">${counts[k] || 0}</span></button>`
+        )
+    ].join('');
+    if (!bar.dataset.bound) {
+        bar.dataset.bound = '1';
+        bar.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-m-tag]');
+            if (!btn) return;
+            currentTag = btn.dataset.mTag;
+            render();
+        });
+    }
 }
 
 function render() {
@@ -47,7 +81,7 @@ function render() {
     const allDone = items.filter(i => i.status === STATUS.DONE);
 
     const filteredPending = filterItems(sortedPending);             // 待汉化：只搜索
-    // 已汉化：搜索 + 分类 + 版本 + 排序；「🧪 测试」标签只看待测试的
+    // 已汉化：搜索 + 分类 + 版本 + 标签 + 排序；「🧪 测试」标签只看待测试的
     const filteredDone = sortDoneItems(filterDoneItems(currentSort === 'testing' ? allDone.filter(i => i.testing) : allDone));
     const testingTotal = allDone.filter(i => i.testing).length;
     document.getElementById('testingCount').textContent = testingTotal || '';
@@ -59,7 +93,7 @@ function render() {
     document.getElementById('pendingModule').style.display = isAdmin ? '' : 'none';
 
     // 展示区分页：筛选条件变化时回到第 1 页
-    const viewKey = [searchQuery, currentCategory, currentMcVersion, currentSort, doneView].join('|');
+    const viewKey = [searchQuery, currentCategory, currentMcVersion, currentTag, currentSort, doneView].join('|');
     if (viewKey !== lastDoneViewKey) {
         donePage = 1;
         lastDoneViewKey = viewKey;
@@ -72,6 +106,7 @@ function render() {
     renderList('doneList', visibleDone, true);
     updatePager(pageCount, filteredDone.length);
     renderFeatured(allDone);
+    renderMobileTagBar(allDone);
     if (typeof renderHomeSidebar === 'function') renderHomeSidebar(allDone);
     updateProgressChips(doing.length, todo.length);
     updateViewSwitch();

@@ -295,7 +295,7 @@ function renderHomeSidebar(allDone) {
     if (sideInput && sideInput.value !== searchQuery) sideInput.value = searchQuery;
     if (sideClear) sideClear.style.display = searchQuery ? '' : 'none';
     const resetBtn = document.getElementById('sideResetFiltersBtn');
-    const hasFilter = !!(searchQuery || currentCategory !== 'all' || currentMcVersion !== 'all');
+    const hasFilter = !!(searchQuery || currentCategory !== 'all' || currentMcVersion !== 'all' || currentTag !== 'all');
     if (resetBtn) resetBtn.style.display = hasFilter ? '' : 'none';
 
     // 2. 分类筛选（带数量）
@@ -346,7 +346,27 @@ function renderHomeSidebar(allDone) {
         verBox.innerHTML = chips.join('');
     }
 
-    // 4. 管理员隐藏「投稿资源 / 求汉化」入口
+    // 4. 二级主题标签筛选（仅展示已有资源的标签）
+    const tagBox = document.getElementById('sideTagList');
+    const tagWrap = document.getElementById('sideTagWrap');
+    if (tagBox) {
+        const tagCounts = {};
+        allDone.forEach(it => {
+            (it.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+        });
+        const activeTags = ITEM_TAGS.filter(([k]) => tagCounts[k] > 0 || currentTag === k);
+        if (tagWrap) tagWrap.style.display = activeTags.length ? '' : 'none';
+        if (activeTags.length) {
+            tagBox.innerHTML = [
+                `<button type="button" class="side-chip${currentTag === 'all' ? ' active' : ''}" data-side-tag="all">全部</button>`,
+                ...activeTags.map(([k, emoji, label]) =>
+                    `<button type="button" class="side-chip${currentTag === k ? ' active' : ''}" data-side-tag="${k}">${emoji} ${label}<span class="side-chip-cnt">${tagCounts[k] || 0}</span></button>`
+                )
+            ].join('');
+        }
+    }
+
+    // 5. 管理员隐藏「投稿资源 / 求汉化」入口
     sidebar.querySelectorAll('[data-side-non-admin]').forEach(el => {
         el.style.display = isAdmin ? 'none' : '';
     });
@@ -387,6 +407,7 @@ function setupHomeSidebarEvents() {
         resetBtn.addEventListener('click', () => {
             searchQuery = '';
             currentMcVersion = 'all';
+            currentTag = 'all';
             syncCategoryUI('all');
             if (sideInput) sideInput.value = '';
             if (sideClear) sideClear.style.display = 'none';
@@ -408,6 +429,12 @@ function setupHomeSidebarEvents() {
         const verBtn = e.target.closest('[data-side-ver]');
         if (verBtn) {
             currentMcVersion = verBtn.dataset.sideVer;
+            render();
+            return;
+        }
+        const tagBtn = e.target.closest('[data-side-tag]');
+        if (tagBtn) {
+            currentTag = tagBtn.dataset.sideTag;
             render();
             return;
         }
