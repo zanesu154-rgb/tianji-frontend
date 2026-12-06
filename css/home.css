@@ -1560,11 +1560,28 @@ html.in-app .footer-app { display: none; }
     }
 }
 
-/* 弹窗里的多选标签选择器 */
+/* 弹窗里的多选标签选择器（按六大类分组） */
 .tag-picker {
     display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: var(--bg-module);
+}
+.tag-pick-group-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+}
+.tag-pick-group-chips {
+    display: flex;
     flex-wrap: wrap;
-    gap: 0.38rem;
+    gap: 0.35rem;
 }
 .tag-pick-chip {
     display: inline-flex;

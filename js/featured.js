@@ -358,21 +358,12 @@ function renderHomeSidebar(allDone) {
         const activeTags = ITEM_TAGS.filter(([k]) => tagCounts[k] > 0 || currentTag === k);
         if (tagWrap) tagWrap.style.display = activeTags.length ? '' : 'none';
         if (activeTags.length) {
-            const TAG_GROUPS = [
-                ['adventure', '⚔️ 冒险与战斗', ['rpg', 'combat', 'mobs', 'biome']],
-                ['theme', '👻 题材与特色', ['horror', 'ip', 'military', 'survival', 'story']],
-                ['craft', '🛠️ 科技与生活', ['tech', 'utility', 'life', 'visual']],
-                ['origin', '✨ 来源与精品', ['java', 'market']]
-            ];
             if (!window._openTagGroups) window._openTagGroups = new Set();
-            // 若当前选中了某个标签，自动展开其所在分组
             const activePill = currentTag !== 'all' && ITEM_TAG_MAP[currentTag]
                 ? `<div class="side-tag-current"><span>已选：${ITEM_TAG_MAP[currentTag].emoji} ${ITEM_TAG_MAP[currentTag].label}</span><button type="button" class="side-tag-clear" data-side-tag="all" title="清除标签筛选">✕</button></div>`
                 : '';
-            const groupsHtml = TAG_GROUPS.map(([gid, gtitle, keys]) => {
-                const itemsInGroup = keys
-                    .filter(k => tagCounts[k] > 0 || currentTag === k)
-                    .map(k => [k, ITEM_TAG_MAP[k]]);
+            const groupsHtml = ITEM_TAG_GROUPS.map(([gid, gtitle, list]) => {
+                const itemsInGroup = list.filter(([k]) => tagCounts[k] > 0 || currentTag === k);
                 if (!itemsInGroup.length) return '';
                 const hasSelected = itemsInGroup.some(([k]) => k === currentTag);
                 const isOpen = hasSelected || window._openTagGroups.has(gid);
@@ -382,8 +373,8 @@ function renderHomeSidebar(allDone) {
                         <span class="side-tag-group-arrow">▾</span>
                     </button>
                     <div class="side-tag-group-body">
-                        ${itemsInGroup.map(([k, info]) =>
-                            `<button type="button" class="side-chip${currentTag === k ? ' active' : ''}" data-side-tag="${k}">${info.emoji} ${info.label}<span class="side-chip-cnt">${tagCounts[k] || 0}</span></button>`
+                        ${itemsInGroup.map(([k, emoji, label]) =>
+                            `<button type="button" class="side-chip${currentTag === k ? ' active' : ''}" data-side-tag="${k}">${emoji} ${label}<span class="side-chip-cnt">${tagCounts[k] || 0}</span></button>`
                         ).join('')}
                     </div>
                 </div>`;
