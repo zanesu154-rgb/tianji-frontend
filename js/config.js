@@ -22,24 +22,52 @@ let currentCategory = 'all';
 let currentMcVersion = 'all';
 let currentTag = 'all';
 
-// 二级主题标签（多选，每个资源最多 4 个）
-const ITEM_TAGS = [
-    ['rpg', '⚔️', 'RPG/冒险'],
-    ['biome', '🌍', '群系/维度'],
-    ['horror', '👻', '恐怖/后室'],
-    ['ip', '🎭', '动漫/影视/游戏'],
-    ['military', '🔫', '枪械/军事/载具'],
-    ['combat', '🛡️', '武器/战斗'],
-    ['mobs', '🐾', '生物/生态'],
-    ['tech', '⚙️', '科技/自动化'],
-    ['utility', '🛠️', '实用工具/辅助'],
-    ['survival', '🏝️', '生存/空岛/挑战'],
-    ['story', '🧩', '剧情/解谜/小游戏'],
-    ['life', '🏡', '建筑/家具/农耕'],
-    ['visual', '🎨', 'UI/物品/动作优化'],
-    ['java', '☕', 'Java移植'],
-    ['market', '💎', '市场精品']
+// 六大类 30 个细粒度主题标签（多选，每个资源最多 4 个）
+const ITEM_TAG_GROUPS = [
+    ['opt', '🛠️ 体验优化', [
+        ['ui', '🎨', 'UI美化'],
+        ['anim', '🏃', '动作优化'],
+        ['utility', '🧰', '实用工具'],
+        ['perf', '🔊', '性能音效']
+    ]],
+    ['surv', '⚔️ 生存拓展', [
+        ['rpg', '⚔️', 'RPG冒险'],
+        ['weapon', '🛡️', '武器装备'],
+        ['magic', '🔮', '魔法奇幻'],
+        ['biome', '🌍', '群系维度'],
+        ['dungeon', '🏰', '结构地牢'],
+        ['mobs', '🐾', '生物生态'],
+        ['tech', '⚙️', '科技工业'],
+        ['anime', '🌸', '动漫联动'],
+        ['media', '🎬', '影视游戏']
+    ]],
+    ['intense', '💀 恐怖暴力', [
+        ['horror', '👻', '恐怖惊悚'],
+        ['backrooms', '🚪', '后室'],
+        ['gun', '🔫', '枪械军事'],
+        ['vehicle', '🚜', '载具机甲'],
+        ['zombie', '🧟', '丧尸末日']
+    ]],
+    ['build', '🏡 建筑休闲', [
+        ['build', '🧱', '建筑方块'],
+        ['furniture', '🪑', '家具装饰'],
+        ['farm', '🌾', '农耕美食'],
+        ['sim', '🏪', '模拟经营']
+    ]],
+    ['map', '🗺️ 地图玩法', [
+        ['skyblock', '🏝️', '空岛生存'],
+        ['challenge', '🔥', '极限挑战'],
+        ['story', '📖', '剧情解谜'],
+        ['minigame', '🎮', '小游戏'],
+        ['showcase', '🏞️', '观赏地图']
+    ]],
+    ['visual', '✨ 光影视效', [
+        ['vibrant', '🌈', '灵动视效'],
+        ['shader', '☀️', '光影渲染'],
+        ['texture', '🖼️', '材质风格']
+    ]]
 ];
+const ITEM_TAGS = ITEM_TAG_GROUPS.flatMap(([, , list]) => list);
 const ITEM_TAG_MAP = Object.fromEntries(ITEM_TAGS.map(([k, emoji, label]) => [k, { emoji, label }]));
 
 function parseItemTags(v) {
@@ -63,8 +91,13 @@ function renderTagPicker(containerId, selected) {
     const el = document.getElementById(containerId);
     if (!el) return;
     const set = new Set(parseItemTags(selected));
-    el.innerHTML = ITEM_TAGS.map(([k, emoji, label]) =>
-        `<button type="button" class="tag-pick-chip${set.has(k) ? ' active' : ''}" data-pick-tag="${k}">${emoji} ${label}</button>`
+    el.innerHTML = ITEM_TAG_GROUPS.map(([, gtitle, list]) =>
+        `<div class="tag-pick-group">
+            <div class="tag-pick-group-title">${gtitle}</div>
+            <div class="tag-pick-group-chips">${list.map(([k, emoji, label]) =>
+                `<button type="button" class="tag-pick-chip${set.has(k) ? ' active' : ''}" data-pick-tag="${k}">${emoji} ${label}</button>`
+            ).join('')}</div>
+        </div>`
     ).join('');
     if (!el.dataset.bound) {
         el.dataset.bound = '1';
