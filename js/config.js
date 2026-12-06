@@ -20,6 +20,76 @@ let currentUserId = localStorage.getItem('tianji_uid') || '';       // 自己的
 let editingItemId = null;
 let currentCategory = 'all';
 let currentMcVersion = 'all';
+let currentTag = 'all';
+
+// 二级主题标签（多选，每个资源最多 4 个）
+const ITEM_TAGS = [
+    ['rpg', '⚔️', 'RPG/冒险'],
+    ['biome', '🌍', '群系/维度'],
+    ['horror', '👻', '恐怖/后室'],
+    ['ip', '🎭', '动漫/影视/游戏'],
+    ['military', '🔫', '枪械/军事/载具'],
+    ['combat', '🛡️', '武器/战斗'],
+    ['mobs', '🐾', '生物/生态'],
+    ['tech', '⚙️', '科技/自动化'],
+    ['utility', '🛠️', '实用工具/辅助'],
+    ['survival', '🏝️', '生存/空岛/挑战'],
+    ['story', '🧩', '剧情/解谜/小游戏'],
+    ['life', '🏡', '建筑/家具/农耕'],
+    ['visual', '🎨', 'UI/物品/动作优化'],
+    ['java', '☕', 'Java移植'],
+    ['market', '💎', '市场精品']
+];
+const ITEM_TAG_MAP = Object.fromEntries(ITEM_TAGS.map(([k, emoji, label]) => [k, { emoji, label }]));
+
+function parseItemTags(v) {
+    let arr = [];
+    if (Array.isArray(v)) arr = v;
+    else if (typeof v === 'string' && v.trim()) {
+        try { const p = JSON.parse(v); if (Array.isArray(p)) arr = p; } catch { arr = v.split(/[,，\s]+/); }
+    }
+    const out = [];
+    for (const raw of arr) {
+        const k = String(raw || '').trim().toLowerCase();
+        if (ITEM_TAG_MAP[k] && !out.includes(k)) {
+            out.push(k);
+            if (out.length >= 4) break;
+        }
+    }
+    return out;
+}
+
+function renderTagPicker(containerId, selected) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const set = new Set(parseItemTags(selected));
+    el.innerHTML = ITEM_TAGS.map(([k, emoji, label]) =>
+        `<button type="button" class="tag-pick-chip${set.has(k) ? ' active' : ''}" data-pick-tag="${k}">${emoji} ${label}</button>`
+    ).join('');
+    if (!el.dataset.bound) {
+        el.dataset.bound = '1';
+        el.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pick-tag]');
+            if (!btn) return;
+            if (btn.classList.contains('active')) {
+                btn.classList.remove('active');
+                return;
+            }
+            const activeCount = el.querySelectorAll('.tag-pick-chip.active').length;
+            if (activeCount >= 4) {
+                if (typeof showToast === 'function') showToast('每个资源最多选择 4 个标签');
+                return;
+            }
+            btn.classList.add('active');
+        });
+    }
+}
+
+function readTagPicker(containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return [];
+    return [...el.querySelectorAll('.tag-pick-chip.active')].map(b => b.dataset.pickTag);
+}
 let currentFeedbackItem = { id: '', name: '' };
 let unreadCount = 0;
 let unreadTimer = null;

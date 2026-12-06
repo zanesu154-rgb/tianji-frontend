@@ -116,6 +116,7 @@ function openSubmitModal(kind) {
     }
     SUB_FIELDS.forEach(id => { document.getElementById(id).value = ''; });
     document.getElementById('subCategory').value = 'addon';
+    renderTagPicker('subTagsPicker', []);
     setSubmitKind(typeof kind === 'string' ? kind : 'full');
     document.getElementById('submitModal').classList.add('show');
     refreshSubQuota();
@@ -124,7 +125,7 @@ function openSubmitModal(kind) {
 
 async function submitRequest() {
     const v = id => document.getElementById(id).value.trim();
-    const body = { kind: 'request', original: v('subOriginal'), translated: v('subTranslated'), link: v('subAuthorLink'), category: document.getElementById('subCategory').value };
+    const body = { kind: 'request', original: v('subOriginal'), translated: v('subTranslated'), link: v('subAuthorLink'), category: document.getElementById('subCategory').value, tags: readTagPicker('subTagsPicker') };
     if (!body.original) { showToast('请填写资源的英文名'); return; }
     if (!body.link) { showToast('请填写作者直链（没有就填原版链接）'); return; }
     if (!isValidHttpUrl(body.link)) {
@@ -156,6 +157,7 @@ async function submitSubmission() {
         translated: v('subTranslated'),
         author: v('subAuthor'),
         category: document.getElementById('subCategory').value,
+        tags: readTagPicker('subTagsPicker'),
         originalLink: v('subOriginalLink'),
         translationLink: v('subTranslationLink'),
         authorLink: v('subAuthorLink'),

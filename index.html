@@ -71,7 +71,7 @@
     </script>
     <link rel="stylesheet" href="css/base.css?v=20261121a">
     <link rel="stylesheet" href="css/splash.css?v=20261121a">
-    <link rel="stylesheet" href="css/home.css?v=20261204g">
+    <link rel="stylesheet" href="css/home.css?v=20261206b">
     <link rel="stylesheet" href="css/nav.css?v=20261205e">
     <link rel="stylesheet" href="css/account.css?v=20261121a">
     <link rel="stylesheet" href="css/item-page.css?v=20261205b">
@@ -313,6 +313,7 @@
                         <button class="sort-chip sort-chip-test" data-sort="testing" role="tab">🧪 测试 <span class="sort-chip-count" id="testingCount"></span></button>
                         <span class="sort-hint" id="sortHint"></span>
                     </div>
+                    <div class="mobile-tag-bar" id="mobileTagBar" role="group" aria-label="按主题标签筛选" style="display:none;"></div>
                     <div class="module-body view-grid" id="doneList">
                         <!-- 骨架屏 -->
                         <div class="skeleton-item">
@@ -356,6 +357,12 @@
                         <h3 class="home-side-title">🧱 MC 适用版本</h3>
                     </div>
                     <div class="side-chip-group" id="sideVersionList" role="group" aria-label="按 MC 版本筛选"></div>
+                    <div id="sideTagWrap" style="display:none;">
+                        <div class="home-side-head side-subhead">
+                            <h3 class="home-side-title">🏷️ 主题标签</h3>
+                        </div>
+                        <div class="side-chip-group" id="sideTagList" role="group" aria-label="按主题标签筛选"></div>
+                    </div>
                 </div>
 
                 <div class="home-side-card">
@@ -410,6 +417,7 @@
                     </form>
                 </div>
                 <div class="bottom-right">
+                    <button class="btn" id="batchTagsBtn">🏷️ 批量打标</button>
                     <button class="btn" id="exportBtn">📤 导出</button>
                     <button class="btn" id="jsImportBtn">📥 导入</button>
                     <input type="file" id="jsFileInput" class="hidden-file-input"
@@ -996,6 +1004,10 @@
                 </div>
             </div>
             <div class="modal-field">
+                <label>主题标签 <span class="field-hint">（可选，最多 4 个）</span></label>
+                <div class="tag-picker" id="editTagsPicker"></div>
+            </div>
+            <div class="modal-field">
                 <label>简介</label>
                 <textarea id="editDescription" placeholder="输入附加包简介..."></textarea>
             </div>
@@ -1139,6 +1151,10 @@
                     </select>
                 </div>
             </div>
+            <div class="modal-field">
+                <label>主题标签 <span class="field-hint">（可选，最多 4 个）</span></label>
+                <div class="tag-picker" id="subTagsPicker"></div>
+            </div>
             <div class="modal-field sub-full-only">
                 <label>原作者</label>
                 <input type="text" id="subAuthor" autocomplete="off" maxlength="100" placeholder="不知道可以留空">
@@ -1202,6 +1218,10 @@
                         <option value="todo">待汉化列表</option>
                     </select>
                 </div>
+            </div>
+            <div class="modal-field">
+                <label>主题标签 <span class="field-hint">（可选，最多 4 个）</span></label>
+                <div class="tag-picker" id="reviewTagsPicker"></div>
             </div>
             <div class="modal-field">
                 <label>原版链接</label>
@@ -1438,25 +1458,40 @@
         </div>
     </div>
 
-    <script src="js/config.js?v=20261204f" defer></script>
+    <!-- ==================== 管理员：批量导入标签弹窗 ==================== -->
+    <div class="modal-overlay" id="batchTagsModal">
+        <div class="modal-card wide">
+            <h3>🏷️ 批量导入资源标签</h3>
+            <p class="modal-meta">粘贴 JSON 映射（键为资源英文原名或 ID，值为标签数组），一键为全站资源批量打标。</p>
+            <div class="modal-field">
+                <textarea id="batchTagsInput" rows="10" placeholder='{"Core Craft": ["rpg", "combat", "mobs"], ...}' style="font-family:monospace;font-size:0.8rem;"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" id="batchTagsCancelBtn" style="background:var(--bg-tag);color:var(--text-main);">取消</button>
+                <button type="button" class="btn btn-primary" id="batchTagsSaveBtn">🚀 开始批量打标</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js?v=20261206b" defer></script>
     <script src="js/utils.js?v=20261205f" defer></script>
-    <script src="js/data.js?v=20261121a" defer></script>
+    <script src="js/data.js?v=20261206b" defer></script>
     <script src="js/announcement.js?v=20261121a" defer></script>
-    <script src="js/list.js?v=20261204f" defer></script>
-    <script src="js/edit.js?v=20261128e" defer></script>
+    <script src="js/list.js?v=20261206b" defer></script>
+    <script src="js/edit.js?v=20261206b" defer></script>
     <script src="js/auth.js?v=20261205d" defer></script>
     <script src="js/messages.js?v=20261204e" defer></script>
-    <script src="js/submissions.js?v=20261206a" defer></script>
-    <script src="js/gm.js?v=20261204a" defer></script>
+    <script src="js/submissions.js?v=20261206b" defer></script>
+    <script src="js/gm.js?v=20261206b" defer></script>
     <script src="js/account.js?v=20261203e" defer></script>
-    <script src="js/item-page.js?v=20261205c" defer></script>
+    <script src="js/item-page.js?v=20261206b" defer></script>
     <script src="js/share-poster.js?v=20261202b" defer></script>
     <script src="js/markdown.js?v=20261130e" defer></script>
     <script src="js/ratings.js?v=20261121a" defer></script>
     <script src="js/comments.js?v=20261203c" defer></script>
     <script src="js/my-addons.js?v=20261128c" defer></script>
     <script src="js/user-space.js?v=20261203c" defer></script>
-    <script src="js/featured.js?v=20261204f" defer></script>
+    <script src="js/featured.js?v=20261206b" defer></script>
     <script src="js/testing.js?v=20261121a" defer></script>
     <script src="js/app-shell.js?v=20261205e" defer></script>
     <script src="js/router.js?v=20261204e" defer></script>

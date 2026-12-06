@@ -56,6 +56,7 @@ function mapItemRow(r) {
         detailDesc: r.detail_desc || '',              // 详情页「描述」
         status: r.status,
         category: r.category || 'addon',
+        tags: parseItemTags(r.tags),
         images: r.images || '',
         createdAt: r.created_at,
         updatedAt: r.updated_at,
