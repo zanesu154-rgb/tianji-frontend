@@ -756,6 +756,7 @@ async function sendCompose() {
 }
 
 function setupGmEvents() {
+    setupBatchTagsEvents();
     // ---------- GM 面板 ----------
     document.getElementById('gmNavBtn').addEventListener('click', loadGmData);
 
@@ -1071,8 +1072,10 @@ async function onGmUserAction(e) {
             } catch (err) { showToast(err.message || '删除失败'); }
         }
     }
+}
 
-    // 管理员：批量导入标签（JSON 映射）
+// 管理员：批量导入标签（JSON 映射）
+function setupBatchTagsEvents() {
     const batchTagsBtn = document.getElementById('batchTagsBtn');
     const batchTagsModal = document.getElementById('batchTagsModal');
     const batchTagsInput = document.getElementById('batchTagsInput');

@@ -556,6 +556,7 @@ function setupItemPageEvents() {
         const topicTag = t.closest('[data-ip-tag]');
         if (topicTag) {
             currentTag = topicTag.dataset.ipTag || 'all';
+            history.replaceState(null, '', location.pathname + location.search);
             showPage('home');
             render();
             const el = document.getElementById('doneModule');
