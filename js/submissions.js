@@ -65,13 +65,31 @@ let subQuota = null;
 
 function renderSubQuota() {
     const el = document.getElementById('subQuotaHint');
+    const submitBtn = document.getElementById('subSubmitBtn');
     if (!el) return;
-    if (!subQuota) { el.textContent = ''; return; }
+    if (!subQuota) {
+        el.textContent = '';
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+    }
+    if (submitKind === 'request' && subQuota.requestsEnabled === false) {
+        el.textContent = `⛔ ${subQuota.requestsClosedReason || '栈主已暂时关闭「求汉化」通道，稍后再试～'}`;
+        el.classList.add('exhausted');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⛔ 已暂停求汉化';
+        }
+        return;
+    }
     const q = submitKind === 'request' ? subQuota.request : subQuota.full;
     const label = submitKind === 'request' ? '求汉化' : '投成品';
     const extra = submitKind === 'request' ? '（对已有请求 +1 不占次数）' : '';
     el.textContent = `今日「${label}」剩余 ${q.remaining} / ${q.limit} 次${extra}`;
     el.classList.toggle('exhausted', q.remaining <= 0);
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitKind === 'request' ? '🙋 提交请求' : '📤 提交投稿';
+    }
 }
 
 async function refreshSubQuota() {

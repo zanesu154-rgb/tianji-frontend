@@ -76,7 +76,7 @@
     <link rel="stylesheet" href="css/account.css?v=20261121a">
     <link rel="stylesheet" href="css/item-page.css?v=20261205b">
     <link rel="stylesheet" href="css/layout.css?v=20261121a">
-    <link rel="stylesheet" href="css/gm.css?v=20261204a">
+    <link rel="stylesheet" href="css/gm.css?v=20261213a">
     <link rel="stylesheet" href="css/features.css?v=20261203g">
     <link rel="stylesheet" href="css/cards.css?v=20261121a">
     <link rel="stylesheet" href="css/comments.css?v=20261121a">
@@ -841,6 +841,13 @@
                         <a class="gm-back" href="#account/gm">← GM 面板</a>
                         <h2>投稿审核</h2>
                     </div>
+                    <div class="gm-req-switch-bar" id="gmReqSwitchBar">
+                        <span class="gm-req-switch-status" id="gmReqSwitchStatus">求汉化通道：加载中...</span>
+                        <div class="gm-req-switch-actions">
+                            <button type="button" class="gm-btn" id="gmEditReqReasonBtn" title="自定义关闭提示语">✏️ 提示语</button>
+                            <button type="button" class="gm-btn" id="gmToggleRequestsBtn">⏳ 加载中</button>
+                        </div>
+                    </div>
                     <div class="gm-boards" id="gmSubBoards" role="tablist">
                         <button class="gm-board active" data-kind="item">📦 成品投稿 <span class="gm-board-badge"></span></button>
                         <button class="gm-board" data-kind="request">📝 汉化请求 <span class="gm-board-badge"></span></button>
@@ -1481,8 +1488,8 @@
     <script src="js/edit.js?v=20261206b" defer></script>
     <script src="js/auth.js?v=20261205d" defer></script>
     <script src="js/messages.js?v=20261204e" defer></script>
-    <script src="js/submissions.js?v=20261206b" defer></script>
-    <script src="js/gm.js?v=20261206c" defer></script>
+    <script src="js/submissions.js?v=20261213a" defer></script>
+    <script src="js/gm.js?v=20261213a" defer></script>
     <script src="js/account.js?v=20261203e" defer></script>
     <script src="js/item-page.js?v=20261206c" defer></script>
     <script src="js/share-poster.js?v=20261202b" defer></script>
