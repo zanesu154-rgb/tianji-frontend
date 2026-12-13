@@ -342,3 +342,36 @@
 .gm-stat-dot.show {
     display: block;
 }
+
+/* GM：求汉化通道一键开关条 */
+.gm-req-switch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.85rem;
+    border-radius: 14px;
+    background: var(--bg-module);
+    border: 1px solid var(--border-soft);
+}
+.gm-req-switch-bar.is-closed {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+[data-theme="dark"] .gm-req-switch-bar.is-closed {
+    background: #2b181b;
+    border-color: #5c2830;
+}
+.gm-req-switch-status {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.gm-req-switch-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+

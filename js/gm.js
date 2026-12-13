@@ -299,9 +299,32 @@ async function loadGmSubmissions() {
 }
 
 // 独立页：成品投稿 / 汉化请求 × 待审核 / 已通过 / 已驳回
+let gmRequestsState = { enabled: true, reason: '' };
+
+function renderGmRequestsSwitch() {
+    const bar = document.getElementById('gmReqSwitchBar');
+    const statusEl = document.getElementById('gmReqSwitchStatus');
+    const toggleBtn = document.getElementById('gmToggleRequestsBtn');
+    if (!bar || !statusEl || !toggleBtn) return;
+    const on = gmRequestsState.enabled !== false;
+    bar.classList.toggle('is-closed', !on);
+    statusEl.textContent = on ? '🟢 求汉化通道：开放中' : '🔴 求汉化通道：已暂时关闭';
+    toggleBtn.textContent = on ? '⏸ 暂时关闭求汉化' : '▶ 重新开放求汉化';
+    toggleBtn.classList.toggle('danger', on);
+}
+
+async function loadGmRequestsSwitch() {
+    try {
+        const r = await api('GET', '/settings/requests-enabled');
+        gmRequestsState = { enabled: r.enabled !== false, reason: r.reason || '' };
+        renderGmRequestsSwitch();
+    } catch (e) { }
+}
+
 async function loadGmSubsPage() {
     const listEl = document.getElementById('gmSubsList');
     if (!gmSubmissions.length) listEl.innerHTML = '加载中...';
+    loadGmRequestsSwitch();
     try {
         await fetchGmSubmissions();
         renderGmSubsPage();
@@ -1111,5 +1134,42 @@ function setupBatchTagsEvents() {
                 }
             });
         }
+    }
+
+    // 管理员：一键开关「求汉化」通道 & 自定义关闭提示语
+    const toggleReqBtn = document.getElementById('gmToggleRequestsBtn');
+    const editReasonBtn = document.getElementById('gmEditReqReasonBtn');
+    if (toggleReqBtn) {
+        toggleReqBtn.addEventListener('click', async () => {
+            const nextEnabled = !gmRequestsState.enabled;
+            toggleReqBtn.disabled = true;
+            try {
+                const r = await api('PUT', '/settings/requests-enabled', { enabled: nextEnabled });
+                gmRequestsState = { enabled: r.enabled !== false, reason: r.reason || '' };
+                renderGmRequestsSwitch();
+                showToast(gmRequestsState.enabled ? '已重新开放「求汉化」通道' : '已暂时关闭「求汉化」通道');
+            } catch (err) {
+                showToast(err.message || '操作失败');
+            } finally {
+                toggleReqBtn.disabled = false;
+            }
+        });
+    }
+    if (editReasonBtn) {
+        editReasonBtn.addEventListener('click', async () => {
+            const nextReason = prompt('设置关闭「求汉化」时给用户展示的提示语（留空恢复默认）：', gmRequestsState.reason || '');
+            if (nextReason === null) return;
+            try {
+                const r = await api('PUT', '/settings/requests-enabled', {
+                    enabled: gmRequestsState.enabled,
+                    reason: nextReason.trim()
+                });
+                gmRequestsState = { enabled: r.enabled !== false, reason: r.reason || '' };
+                renderGmRequestsSwitch();
+                showToast('关闭提示语已更新');
+            } catch (err) {
+                showToast(err.message || '保存失败');
+            }
+        });
     }
 }
