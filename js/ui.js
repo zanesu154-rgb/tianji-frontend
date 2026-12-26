@@ -17,16 +17,11 @@ function setupChromeEvents() {
             return;
         }
 
-        // 同域链接不拦截
+        // 同域或白名单站点不拦截
         try {
             const url = new URL(href);
             if (url.hostname === location.hostname) return;
-
-            // ⭐ 白名单：自己的其他站点不拦截
-            const WHITELIST = [
-                'zanesu154-rgb.github.io'   // 包括 tianji-frontend、tianji-turn-addon 等
-            ];
-            if (WHITELIST.includes(url.hostname)) return;
+            if (typeof isWhitelistedExternalUrl === 'function' && isWhitelistedExternalUrl(href)) return;
         } catch (err) {
             return;
         }
