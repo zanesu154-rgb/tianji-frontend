@@ -161,12 +161,39 @@ function navigateInternal(internal) {
     }
 }
 
-// ==================== 外部链接风险提醒 ====================
+// ==================== 外部链接白名单 & 风险提醒 ====================
+// 自己的站点域名不弹外部链接风险提醒
+const EXTERNAL_LINK_WHITELIST = [
+    'zanesu154-rgb.github.io',   // 包括 tianji-frontend、tianji-turn-addon 等
+    'beatthebedrock.com'         // BTB 任务编辑器（含子域名如 www.beatthebedrock.com）
+];
+
+function isWhitelistedExternalUrl(rawUrl) {
+    try {
+        const parsed = new URL(rawUrl, location.href);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+        const host = parsed.hostname.toLowerCase();
+        if (host === location.hostname.toLowerCase()) return true;
+        return EXTERNAL_LINK_WHITELIST.some(domain => {
+            if (host === domain) return true;
+            // 仅对独立自有域名放行子域名（如 www.beatthebedrock.com），不放行 *.github.io
+            return !domain.endsWith('.github.io') && host.endsWith('.' + domain);
+        });
+    } catch {
+        return false;
+    }
+}
+
 function showExternalWarning(url, onConfirm, onCopy) {
     // 站内链接直接站内跳转，不弹外部链接风险提醒
     const internal = parseInternalRoute(url);
     if (internal) {
         navigateInternal(internal);
+        return;
+    }
+    // 白名单站点直接放行，不弹外部链接风险提醒
+    if (isWhitelistedExternalUrl(url)) {
+        if (onConfirm) onConfirm();
         return;
     }
     const modal = document.getElementById('externalWarningModal');
